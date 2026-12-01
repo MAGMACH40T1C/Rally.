@@ -4,7 +4,7 @@
 
 ## Settings
 - Expo SDK: 58 (matches Expo Go from the app store). Only change this if Expo Go on the phone changes.
-- AI model: gpt-5.4-mini
+- AI model: gpt-5.6-luna
 - The AI connects through getKey() (`ai/getKey.js`), which gets the OpenAI key from MindDo. On your computer, KEYGEN_URL and KEYGEN_TOKEN live only in `.env`, which is in `.gitignore`. Online, they live in Vercel's Environment Variables.
 
 ## How to run it

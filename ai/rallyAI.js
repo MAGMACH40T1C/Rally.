@@ -21,7 +21,7 @@ function readFileSafe(name) {
 // The model name is written in NOTES.md (line: "AI model: ...").
 function readModel() {
   const m = readFileSafe('NOTES.md').match(/AI model:\s*`?([\w.\-]+)`?/i);
-  return m ? m[1] : 'gpt-5.4-mini';
+  return m ? m[1] : 'gpt-5.6-luna';
 }
 
 // "My AI’s instructions" section from BRIEF.md.
