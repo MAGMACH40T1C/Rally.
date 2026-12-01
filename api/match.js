@@ -1,7 +1,9 @@
 // Vercel function: the web version of Rally. asks the AI through here.
-// The key comes ONLY from Vercel's OPENAI_API_KEY environment variable.
+// The AI key comes from getKey() on the server, which uses the KEYGEN_URL and
+// KEYGEN_TOKEN environment variables. The key never reaches the app.
 
 const { findMatches } = require('../ai/rallyAI');
+const { getKey, forgetKey } = require('../ai/getKey');
 
 // Simple guard so strangers can't run up your OpenAI bill:
 // at most 8 requests per minute from the same address.
@@ -22,7 +24,14 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const answer = await findMatches(body, process.env.OPENAI_API_KEY);
+    const key = await getKey();
+    let answer;
+    try {
+      answer = await findMatches(body, key);
+    } catch (e) {
+      if (/wrong, revoked or expired/.test(e.message)) forgetKey();
+      throw e;
+    }
     if (answer.matches.length === 0) throw new Error('no matches');
     return res.status(200).json(answer);
   } catch (e) {

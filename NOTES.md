@@ -20,19 +20,20 @@
 - First time on a new computer: run `npm install`, then `npx expo install --fix` and `npx expo-doctor`.
 
 ## Putting it online with Vercel
-How it works online: Vercel builds the website with `npx expo export -p web`, serves the `dist` folder, and sends every page to the app (settings are in `vercel.json`). The web app asks the AI through the Vercel function `api/match.js`, which reads the key from Vercel's `OPENAI_API_KEY` setting. The key is never in the app or on GitHub.
+How it works online: Vercel builds the website with `npx expo export -p web`, serves the `dist` folder, and sends every page to the app (settings are in `vercel.json`). The web app asks the AI through the Vercel function `api/match.js`. That function gets the OpenAI key from `getKey()` (in `ai/getKey.js`), which asks your key service at `KEYGEN_URL` using `KEYGEN_TOKEN`. The token and the key are never in the app, in the code, or on GitHub.
 1. Go to vercel.com and sign in with GitHub.
 2. Click **Add New → Project**, pick the **Rally.** repository, and click **Import**.
 3. Leave Framework Preset as **Other**. Vercel reads the build settings from `vercel.json`.
-4. Open **Environment Variables** and add `OPENAI_API_KEY` with your OpenAI key as the value.
+4. Open **Environment Variables** and add two: `KEYGEN_URL` (your key service's address) and `KEYGEN_TOKEN` (its token).
 5. Click **Deploy**. Every new push to GitHub updates the website by itself.
-- If you change the key later, update it in Vercel → Settings → Environment Variables, then redeploy.
+- `getKey()` sends `Authorization: Bearer <KEYGEN_TOKEN>` to `KEYGEN_URL`, and accepts a reply like `{"key":"sk-..."}` (or `apiKey`, `api_key`, `value`) or just the key as plain text. It reuses the key for 5 minutes.
+- If you change the token later, update it in Vercel → Settings → Environment Variables, then redeploy.
 - Tip: set a monthly spending limit on platform.openai.com, because anyone with the link can use the AI. The function allows at most 8 requests a minute from the same address.
 
 ## How the AI is reached
 - Expo Go → the local AI helper on your computer (`npm run helper`).
 - Web on your own computer (localhost) → the local AI helper too.
-- Web online (Vercel) → `api/match.js`.
+- Web online (Vercel) → `api/match.js`, with the key from `getKey()`.
 - All three use the same code in `ai/rallyAI.js` and the same trusted list in `src/data/places.json`.
 
 ## What's done (Version 1)
