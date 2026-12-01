@@ -43,7 +43,13 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 3. Read a description, minimum age, and how to start for each place.
 4. Safety tips for volunteering with adults.
 5. Safe AI answers: the AI only picks from Rally.'s trusted list, the app throws away anything else, and places are filtered by age.
-- Safety: no names (nickname only, no numbers), no addresses, chats aren't saved, no public profiles. Only checklist answers are saved on the phone.
+- Safety: no names (nickname only, no numbers), no addresses (general location only, never sent to the AI), chats aren't saved, no public profiles. Only checklist answers, nickname and general location are saved on the device.
+
+## Start screens (added)
+- Cover screen: tap anywhere (or the button) to start.
+- Two questions: "What do you want to be called?" (nickname only: one word, no numbers) and "What is your general location?" (a 5-digit ZIP code or City, State only; anything that looks like a street address is refused).
+- The nickname and location are saved only on the device. The location is never sent to the AI. It's only used on screen: home, Browse, place pages, results and safety tips say "near <your area>". Change both with "Change" on the home screen.
+- Removed the "Why Rally. is different" box and other explainer text.
 
 ## What's next
 - Test with real students and fix anything confusing.

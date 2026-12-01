@@ -1,5 +1,6 @@
 import { ScrollView, Text, View } from 'react-native';
 import { C, Header, s } from '../ui';
+import { nearText } from '../data/profile';
 
 const TIPS = [
   ['👨‍👩‍👧', 'Bring a trusted adult', 'A parent, guardian, or teacher should go with you, or at least know exactly where you are and when you’ll be back.'],
@@ -12,14 +13,16 @@ const TIPS = [
   ['📝', 'Track your hours', 'Ask the volunteer leader to sign or confirm your hours before you leave, so they count for school.'],
 ];
 
-export default function SafetyScreen({ goBack }) {
+export default function SafetyScreen({ location, goBack }) {
   return (
     <View style={s.screen}>
       <Header title="Safety tips" onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
-        <Text style={s.body}>Volunteering is fun when you feel safe. Follow these every time.</Text>
-        <View style={{ height: 14 }} />
-        {TIPS.map(([emoji, title, text]) => (
+        {[
+          ['📍', `Stay close to home`, `Pick places ${nearText(location)} that a trusted adult can easily drive you to and pick you up from.`],
+          ...TIPS,
+          ['🏠', 'Keep your location general', 'Rally. only knows your ZIP code or city, and keeps it on this device. Never share your home address in any app or chat.'],
+        ].map(([emoji, title, text]) => (
           <View key={title} style={[s.card, { flexDirection: 'row' }]}>
             <Text style={{ fontSize: 28, marginRight: 12 }}>{emoji}</Text>
             <View style={{ flex: 1 }}>

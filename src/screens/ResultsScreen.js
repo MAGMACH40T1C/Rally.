@@ -1,13 +1,17 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Badge, Button, C, Header, ageLine, s } from '../ui';
+import { nearText } from '../data/profile';
 
-export default function ResultsScreen({ result, openPlace, go, goBack }) {
+export default function ResultsScreen({ result, location, openPlace, go, goBack }) {
   return (
     <View style={s.screen}>
       <Header title="Your matches" onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
         <View style={[s.card, { backgroundColor: C.brand, borderColor: C.brand }]}>
           <Text style={{ color: '#fff', fontSize: 20, fontWeight: '800', lineHeight: 27 }}>{result.intro}</Text>
+          <Text style={{ color: '#ECE7FF', fontSize: 15, fontWeight: '700', marginTop: 8 }}>
+            📍 Look for these {nearText(location)} with a trusted adult.
+          </Text>
         </View>
 
         {result.matches.map(({ place, why }, i) => (

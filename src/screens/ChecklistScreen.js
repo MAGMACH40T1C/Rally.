@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { Button, C, Chip, Header, s } from '../ui';
-import { AGE_GROUPS, COMPANY, INTERESTS, SETTINGS, TIMES, nicknameProblem } from '../data/checklist';
+import { AGE_GROUPS, COMPANY, INTERESTS, SETTINGS, TIMES } from '../data/checklist';
 import { findMatches } from '../askAI';
 
 export default function ChecklistScreen({ answers, setAnswers, onResults, goBack }) {
@@ -15,9 +15,8 @@ export default function ChecklistScreen({ answers, setAnswers, onResults, goBack
     });
   const pick = (key, id) => setAnswers({ ...answers, [key]: id });
 
-  const nickError = nicknameProblem(answers.nickname);
   const missing = !answers.ageGroup ? 'Pick your age.' : answers.interests.length === 0 ? 'Pick at least one thing you like.' : '';
-  const canAsk = !thinking && !missing && !nickError;
+  const canAsk = !thinking && !missing;
 
   async function ask() {
     if (!canAsk) return;
@@ -37,21 +36,8 @@ export default function ChecklistScreen({ answers, setAnswers, onResults, goBack
     <View style={s.screen}>
       <Header title="Your checklist" onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
-        <Text style={s.body}>Tap everything that sounds like you. The AI uses only these answers.</Text>
 
-        <Text style={s.h2}>Nickname (optional)</Text>
-        <TextInput
-          value={answers.nickname}
-          onChangeText={(t) => setAnswers({ ...answers, nickname: t })}
-          placeholder="Like “Sky” — not your real name"
-          placeholderTextColor="#9AA0B5"
-          autoCorrect={false}
-          maxLength={20}
-          style={[s.card, { fontSize: 17, marginBottom: 4, color: C.ink }]}
-        />
-        {nickError ? <Text style={{ color: C.accent, fontWeight: '700' }}>{nickError}</Text> : null}
-
-        <Text style={s.h2}>1. How old are you?</Text>
+        <Text style={[s.h2, { marginTop: 4 }]}>1. How old are you?</Text>
         <View style={s.chips}>
           {AGE_GROUPS.map((g) => (
             <Chip key={g.id} label={g.label} selected={answers.ageGroup === g.id} onPress={() => pick('ageGroup', g.id)} />

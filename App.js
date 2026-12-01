@@ -12,12 +12,18 @@ import ResultsScreen from './src/screens/ResultsScreen';
 import BrowseScreen from './src/screens/BrowseScreen';
 import PlaceScreen from './src/screens/PlaceScreen';
 import SafetyScreen from './src/screens/SafetyScreen';
+import CoverScreen from './src/screens/CoverScreen';
+import WelcomeScreen from './src/screens/WelcomeScreen';
+import { EMPTY_PROFILE } from './src/data/profile';
 
-// Only the checklist answers are saved on the phone. AI answers (chats) are never saved.
+// Saved only on this device: checklist answers, nickname and general location.
+// AI answers (chats) are never saved, and the location is never sent to the AI.
 const SAVE_KEY = 'rally.checklist.v1';
+const PROFILE_KEY = 'rally.profile.v1';
 
 export default function App() {
-  const [stack, setStack] = useState([{ name: 'home' }]);
+  const [stack, setStack] = useState([{ name: 'cover' }]);
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [answers, setAnswers] = useState(EMPTY_ANSWERS);
   const [result, setResult] = useState(null);
 
@@ -25,7 +31,17 @@ export default function App() {
     AsyncStorage.getItem(SAVE_KEY)
       .then((t) => t && setAnswers({ ...EMPTY_ANSWERS, ...JSON.parse(t) }))
       .catch(() => {});
+    AsyncStorage.getItem(PROFILE_KEY)
+      .then((t) => t && setProfile({ ...EMPTY_PROFILE, ...JSON.parse(t) }))
+      .catch(() => {});
   }, []);
+
+  function saveProfile(next) {
+    setProfile(next);
+    // The nickname also goes into the checklist, so the AI can say "Nice choices, Sky!"
+    updateAnswers({ ...answers, nickname: next.nickname });
+    AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(next)).catch(() => {});
+  }
 
   function updateAnswers(next) {
     setAnswers(next);
@@ -50,7 +66,19 @@ export default function App() {
   const openPlace = (id) => go('place', { placeId: id });
 
   let screen;
-  if (top.name === 'checklist')
+  if (top.name === 'cover') screen = <CoverScreen onStart={() => setStack([{ name: 'welcome', first: true }])} />;
+  else if (top.name === 'welcome')
+    screen = (
+      <WelcomeScreen
+        profile={profile}
+        onDone={(p) => {
+          saveProfile(p);
+          if (top.first) setStack([{ name: 'home' }]);
+          else goBack();
+        }}
+      />
+    );
+  else if (top.name === 'checklist')
     screen = (
       <ChecklistScreen
         answers={answers}
@@ -63,11 +91,11 @@ export default function App() {
       />
     );
   else if (top.name === 'results' && result)
-    screen = <ResultsScreen result={result} openPlace={openPlace} go={go} goBack={goBack} />;
-  else if (top.name === 'browse') screen = <BrowseScreen openPlace={openPlace} goBack={goBack} />;
-  else if (top.name === 'place') screen = <PlaceScreen placeId={top.placeId} go={go} goBack={goBack} />;
-  else if (top.name === 'safety') screen = <SafetyScreen goBack={goBack} />;
-  else screen = <HomeScreen go={go} />;
+    screen = <ResultsScreen result={result} location={profile.location} openPlace={openPlace} go={go} goBack={goBack} />;
+  else if (top.name === 'browse') screen = <BrowseScreen location={profile.location} openPlace={openPlace} goBack={goBack} />;
+  else if (top.name === 'place') screen = <PlaceScreen placeId={top.placeId} location={profile.location} go={go} goBack={goBack} />;
+  else if (top.name === 'safety') screen = <SafetyScreen location={profile.location} goBack={goBack} />;
+  else screen = <HomeScreen go={go} profile={profile} editProfile={() => go('welcome')} />;
 
   const app = (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>

@@ -1,16 +1,13 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Badge, C, Header, ageLine, s } from '../ui';
 import { PLACES } from '../data/places';
+import { nearText } from '../data/profile';
 
-export default function BrowseScreen({ openPlace, goBack }) {
+export default function BrowseScreen({ location, openPlace, goBack }) {
   return (
     <View style={s.screen}>
-      <Header title="Trusted places near you" onBack={goBack} />
+      <Header title={`Trusted places ${nearText(location)}`} onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
-        <Text style={s.body}>
-          Rally. only lists supervised kinds of places that most towns have. Ask a trusted adult to help you find the one closest to you.
-        </Text>
-        <View style={{ height: 14 }} />
         {PLACES.map((p) => (
           <Pressable key={p.id} onPress={() => openPlace(p.id)} style={s.card}>
             <Badge text="✅ TRUSTED" color={C.green} bg={C.greenSoft} />
