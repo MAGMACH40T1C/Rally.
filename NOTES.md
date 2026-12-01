@@ -31,7 +31,7 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 - Tip: set a monthly spending limit on platform.openai.com, because anyone with the link can use the AI. The function allows at most 8 requests a minute from the same address.
 
 ## How the AI is reached
-- Expo Go → the local AI helper on your computer (`npm run helper`).
+- Expo Go → the local AI helper on your computer (`npm run helper`). It uses OPENAI_API_KEY from .env if present, otherwise getKey() with KEYGEN_URL and KEYGEN_TOKEN from .env.
 - Web on your own computer (localhost) → the local AI helper too.
 - Web online (Vercel) → `api/match.js`, with the key from `getKey()`.
 - All three use the same code in `ai/rallyAI.js` and the same trusted list in `src/data/places.json`.
