@@ -5,7 +5,7 @@
 ## Settings
 - Expo SDK: 58 (matches Expo Go from the app store). Only change this if Expo Go on the phone changes.
 - AI model: gpt-5.4-mini
-- The OpenAI key lives only in `.env` (OPENAI_API_KEY=...). `.env` is in `.gitignore`.
+- The AI connects through getKey() (`ai/getKey.js`), which gets the OpenAI key from MindDo. On your computer, KEYGEN_URL and KEYGEN_TOKEN live only in `.env`, which is in `.gitignore`. Online, they live in Vercel's Environment Variables.
 
 ## How to run it
 **Easy way (Windows):** double-click **Start Rally.bat** in the Rally folder. It installs Node.js LTS just for you if it's missing (no admin password), installs packages the first time, opens the AI helper and Expo in two windows, and opens a QR code page (also saved as `rally-qr.png`). Keep both windows open.
@@ -26,12 +26,13 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 3. Leave Framework Preset as **Other**. Vercel reads the build settings from `vercel.json`.
 4. Open **Environment Variables** and add two: `KEYGEN_URL` (your key service's address) and `KEYGEN_TOKEN` (its token).
 5. Click **Deploy**. Every new push to GitHub updates the website by itself.
-- `getKey()` sends `Authorization: Bearer <KEYGEN_TOKEN>` to `KEYGEN_URL`, and accepts a reply like `{"key":"sk-..."}` (or `apiKey`, `api_key`, `value`) or just the key as plain text. It reuses the key for 5 minutes.
+- `getKey()` sends a POST to `KEYGEN_URL` + `/api/lookup-key` with `KEYGEN_TOKEN` as the bearer token, and gets back `{ apiKey, expiresAt }`. It reuses the same apiKey until expiresAt, and asks for a new one if OpenAI turns it down.
+- If MindDo replies with an error, Rally. shows `error.message` on screen, writes `error.fix` to the log (the helper window and helper-status.txt on your computer, or Vercel → Logs online), and tries only once.
 - If you change the token later, update it in Vercel → Settings → Environment Variables, then redeploy.
 - Tip: set a monthly spending limit on platform.openai.com, because anyone with the link can use the AI. The function allows at most 8 requests a minute from the same address.
 
 ## How the AI is reached
-- Expo Go → the local AI helper on your computer (`npm run helper`). It uses OPENAI_API_KEY from .env if present, otherwise getKey() with KEYGEN_URL and KEYGEN_TOKEN from .env.
+- Expo Go → the local AI helper on your computer (`npm run helper`), which connects through getKey() with KEYGEN_URL and KEYGEN_TOKEN from `.env`.
 - Web on your own computer (localhost) → the local AI helper too.
 - Web online (Vercel) → `api/match.js`, with the key from `getKey()`.
 - All three use the same code in `ai/rallyAI.js` and the same trusted list in `src/data/places.json`.

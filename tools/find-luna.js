@@ -30,24 +30,10 @@ function finish(line) {
 (async () => {
   loadEnv();
 
-  // Watch the key service's reply so its error.message and error.fix can be shown.
-  let serviceError = null;
-  const realFetch = global.fetch;
-  global.fetch = async (url, opts) => {
-    const res = await realFetch(url, opts);
-    if (String(url) === process.env.KEYGEN_URL && !res.ok) {
-      try {
-        const j = JSON.parse(await res.clone().text());
-        serviceError = j.error || j;
-      } catch {}
-    }
-    return res;
-  };
-
   try {
     const { getKey } = require('../ai/getKey');
     const key = await getKey();
-    const res = await realFetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${key}` } });
+    const res = await fetch('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${key}` } });
     const data = await res.json();
     if (!res.ok) {
       const e = data.error || {};
@@ -65,7 +51,6 @@ function finish(line) {
     fs.writeFileSync(notesPath, notes);
     finish(`OK | ${luna[0]}`);
   } catch (e) {
-    const se = serviceError || {};
-    finish(`FAILED | message: ${hide(se.message || e.message)} | fix: ${hide(se.fix || '')}`);
+    finish(`FAILED | message: ${hide(e.message)} | fix: ${hide(e.fix || '')}`);
   }
 })();

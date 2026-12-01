@@ -2,8 +2,7 @@
 // The AI key comes from getKey() on the server, which uses the KEYGEN_URL and
 // KEYGEN_TOKEN environment variables. The key never reaches the app.
 
-const { findMatches } = require('../ai/rallyAI');
-const { getKey, forgetKey } = require('../ai/getKey');
+const { answerWithKey } = require('../ai/rallyAI');
 
 // Simple guard so strangers can't run up your OpenAI bill:
 // at most 8 requests per minute from the same address.
@@ -24,17 +23,15 @@ module.exports = async function handler(req, res) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const key = await getKey();
-    let answer;
-    try {
-      answer = await findMatches(body, key);
-    } catch (e) {
-      if (/wrong, revoked or expired/.test(e.message)) forgetKey();
-      throw e;
-    }
+    const answer = await answerWithKey(body);
     if (answer.matches.length === 0) throw new Error('no matches');
     return res.status(200).json(answer);
   } catch (e) {
+    if (e.name === 'KeygenError') {
+      // error.message goes to the screen, error.fix goes to the log (Vercel → Logs).
+      console.log('Key service problem:', e.message, '| fix:', e.fix || '(none given)');
+      return res.status(502).json({ error: 'keygen', message: e.message });
+    }
     console.log('Rally AI problem:', e.message);
     return res.status(502).json({ error: 'ai_unavailable' });
   }

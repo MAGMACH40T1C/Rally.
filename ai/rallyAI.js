@@ -135,4 +135,17 @@ async function findMatches(body, key) {
   }
 }
 
-module.exports = { findMatches, readModel };
+// Server-side flow used by the helper and the Vercel function:
+// get the key with getKey(); if OpenAI turns it down, ask getKey() for a new one once.
+async function answerWithKey(body) {
+  const { getKey, forgetKey } = require('./getKey');
+  try {
+    return await findMatches(body, await getKey());
+  } catch (e) {
+    if (!/wrong, revoked or expired/.test(e.message)) throw e;
+    forgetKey();
+    return findMatches(body, await getKey());
+  }
+}
+
+module.exports = { findMatches, answerWithKey, readModel };

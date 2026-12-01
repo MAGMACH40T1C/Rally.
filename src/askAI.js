@@ -12,8 +12,10 @@ import { AGE_GROUPS, describeAnswers } from './data/checklist';
 
 const HELPER_PORT = 3001;
 
+class ShowOnScreen extends Error {}
+
 export const FRIENDLY_ERROR =
-  'Rally. couldn’t reach the AI right now. Please check that your OpenAI key is correct, and that the Rally. AI helper is running on your computer (and that your phone is on the same Wi-Fi).';
+  'Rally. couldn’t reach the AI right now. Please check KEYGEN_URL and KEYGEN_TOKEN in .env, and that the Rally. AI helper is running on your computer (and that your phone is on the same Wi-Fi).';
 
 export function aiUrl() {
   if (Platform.OS === 'web') {
@@ -45,8 +47,12 @@ export async function findMatches(answers) {
       signal: controller.signal,
       body: JSON.stringify({ ageGroup: answers.ageGroup, checklist: describeAnswers(answers) }),
     });
-    if (!res.ok) throw new Error('helper error');
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      // The key service's error.message is shown on screen as it is.
+      if (data.error === 'keygen' && data.message) throw new ShowOnScreen(data.message);
+      throw new Error('helper error');
+    }
 
     // Safety check: keep only places on Rally.'s trusted list for this age.
     const matches = (data.matches || [])
@@ -61,6 +67,7 @@ export async function findMatches(answers) {
       tip: String(data.tip || 'Always go with a trusted adult and check the place’s age rules.'),
     };
   } catch (e) {
+    if (e instanceof ShowOnScreen) throw new Error(e.message);
     throw new Error(FRIENDLY_ERROR);
   } finally {
     clearTimeout(timer);
