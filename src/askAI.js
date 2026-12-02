@@ -14,6 +14,13 @@ const HELPER_PORT = 3001;
 
 class ShowOnScreen extends Error {}
 
+// True when running as the website on Vercel (not on your own computer).
+export function isOnline() {
+  return serverUrl('x').startsWith('/');
+}
+
+const ONLINE_ERROR = 'Rally. couldn’t reach the AI right now. Please try again in a minute.';
+
 export const FRIENDLY_ERROR =
   'Rally. couldn’t reach the AI right now. Please check KEYGEN_URL and KEYGEN_TOKEN in .env, and that the Rally. AI helper is running on your computer (and that your phone is on the same Wi-Fi).';
 
@@ -71,7 +78,7 @@ export async function findMatches(answers) {
     };
   } catch (e) {
     if (e instanceof ShowOnScreen) throw new Error(e.message);
-    throw new Error(FRIENDLY_ERROR);
+    throw new Error(isOnline() ? ONLINE_ERROR : FRIENDLY_ERROR);
   } finally {
     clearTimeout(timer);
   }

@@ -6,10 +6,17 @@
   "framework": null,
   "functions": {
     "api/match.js": {
-      "includeFiles": "{BRIEF.md,NOTES.md,src/data/places.json,ai/**}"
+      "includeFiles": "{BRIEF.md,NOTES.md,src/data/places.json,ai/**}",
+      "maxDuration": 60
+    },
+    "api/nearby.js": {
+      "maxDuration": 60
     }
   },
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/" }
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/"
+    }
   ]
 }
