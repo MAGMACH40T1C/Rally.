@@ -13,6 +13,8 @@ export async function fetchNearby(location) {
       signal: controller.signal,
       body: JSON.stringify({ location: { kind: location.kind, label: location.label } }),
     });
+    // 404 = an old helper that doesn't know the nearby search yet.
+    if (res.status === 404) return { status: 'old_helper' };
     const data = await res.json().catch(() => ({}));
     return data.status ? data : { status: 'unavailable' };
   } catch {
@@ -28,4 +30,5 @@ export const NEARBY_MESSAGES = {
   bad_location: 'Please set your ZIP code or city again with “Change” on the home screen.',
   unavailable: 'Couldn’t load nearby places right now. Make sure the Rally. AI helper is running, then try again.',
   busy: 'Too many searches. Wait a minute and try again.',
+  old_helper: 'The Rally. AI helper needs a restart. Close all the black Rally windows, then double-click Start Rally (Web).bat again.',
 };
