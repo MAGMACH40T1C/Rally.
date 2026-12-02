@@ -84,7 +84,7 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, answer);
     } catch (e) {
       report(`Nearby search problem: ${e.message}`);
-      return send(res, 502, { status: 'unavailable' });
+      return send(res, 502, { status: 'unavailable', reason: String(e.message).slice(0, 300) });
     }
   }
   if (req.method === 'POST' && (req.url === '/match' || req.url === '/api/match')) {

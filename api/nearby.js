@@ -21,6 +21,6 @@ module.exports = async function handler(req, res) {
     return res.status(200).json(await findNearby(body && body.location));
   } catch (e) {
     console.log('Nearby search problem:', e.message);
-    return res.status(502).json({ status: 'unavailable' });
+    return res.status(502).json({ status: 'unavailable', reason: String(e.message).slice(0, 300) });
   }
 };

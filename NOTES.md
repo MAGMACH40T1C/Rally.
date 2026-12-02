@@ -57,6 +57,7 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 - The AI is NOT used for places, so it can't make up addresses. The location is never sent to the AI.
 - Links: "Sign up to volunteer" only when the map lists a volunteer page; otherwise "Website". Only http/https links are allowed. Many places on the map have no website or full address, so the app says so.
 - Safety: only the ZIP or city leaves the device (to the map services), private places are hidden, and every list says to check with the place and a trusted adult first. Charity runs and school clubs aren't fixed places, so they show advice instead.
+- Backup: if the server part can't get places (the free map servers sometimes refuse busy cloud servers like Vercel's), the app asks the map services directly from the device. Only the ZIP or a map point is sent, never a name or address. When the server fails, the reason is written to Vercel → Logs ("Nearby search problem").
 - Map data © OpenStreetMap contributors (shown in the app).
 
 ## What's next

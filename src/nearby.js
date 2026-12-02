@@ -1,9 +1,12 @@
-// Asks the server part (local helper or Vercel) for REAL places near the
-// student's ZIP code or city. Only the ZIP or "City, ST" is sent.
+// Gets REAL places near the student's ZIP code or city. Only the ZIP or
+// "City, ST" is used — never a name or address, and never the AI.
+// 1. Asks the server part (local helper, or Vercel online).
+// 2. If that fails, asks the free map services directly from this device,
+//    because the map servers sometimes refuse busy cloud servers like Vercel's.
 import { isOnline, serverUrl } from './askAI';
+import { findNearby } from '../lib/nearby';
 
-export async function fetchNearby(location) {
-  if (!location) return { status: 'none' };
+async function askServer(location) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 40000);
   try {
@@ -14,19 +17,32 @@ export async function fetchNearby(location) {
       body: JSON.stringify({ location: { kind: location.kind, label: location.label } }),
     });
     // 404 = an old helper that doesn't know the nearby search yet.
-    if (res.status === 404) return { status: isOnline() ? 'unavailable_online' : 'old_helper' };
+    if (res.status === 404 && !isOnline()) return { status: 'old_helper' };
     const data = await res.json().catch(() => ({}));
-    const status = data.status || 'unavailable';
-    return status === 'unavailable' && isOnline() ? { status: 'unavailable_online' } : data.status ? data : { status };
+    return data.status ? data : { status: 'unavailable' };
   } catch {
-    return { status: isOnline() ? 'unavailable_online' : 'unavailable' };
+    return { status: 'unavailable' };
   } finally {
     clearTimeout(timer);
   }
 }
 
+export async function fetchNearby(location) {
+  if (!location) return { status: 'none' };
+  const fromServer = await askServer(location);
+  if (['ok', 'not_found', 'bad_location', 'busy'].includes(fromServer.status)) return fromServer;
+
+  // Backup: search straight from this device.
+  try {
+    const direct = await findNearby({ kind: location.kind, label: location.label });
+    if (direct && direct.status) return direct;
+  } catch {}
+  if (fromServer.status === 'old_helper') return fromServer;
+  return { status: isOnline() ? 'unavailable_online' : 'unavailable' };
+}
+
 export const NEARBY_MESSAGES = {
-  loading: 'Finding real places near you…',
+  loading: 'Searching for places nearby...',
   not_found: 'We couldn’t find that ZIP code or city. Tap “Change” on the home screen to fix it.',
   bad_location: 'Please set your ZIP code or city again with “Change” on the home screen.',
   unavailable: 'Couldn’t load nearby places right now. Make sure the Rally. AI helper is running, then try again.',
