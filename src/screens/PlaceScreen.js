@@ -2,8 +2,9 @@ import { ScrollView, Text, View } from 'react-native';
 import { Badge, Button, C, Header, ageLine, s } from '../ui';
 import { getPlace } from '../data/places';
 import { nearText } from '../data/profile';
+import RealPlaces from '../RealPlaces';
 
-export default function PlaceScreen({ placeId, location, go, goBack }) {
+export default function PlaceScreen({ placeId, location, nearby, go, goBack }) {
   const p = getPlace(placeId);
   if (!p) return null;
   return (
@@ -25,9 +26,11 @@ export default function PlaceScreen({ placeId, location, go, goBack }) {
 
         <Text style={s.h2}>How to start</Text>
         <Text style={[s.body, { color: C.ink }]}>{p.howToStart}</Text>
-        <Text style={[s.body, { color: C.ink, marginTop: 8, fontWeight: '700' }]}>
-          📍 Look for one {nearText(location)} together with a trusted adult.
-        </Text>
+
+        <Text style={s.h2}>📍 Real places {nearText(location)}</Text>
+        <View style={s.card}>
+          <RealPlaces nearby={nearby} type={p.id} full />
+        </View>
 
         <View style={[s.card, { backgroundColor: C.accentSoft, borderColor: C.accentSoft, marginTop: 18 }]}>
           <Text style={{ fontWeight: '800', color: C.ink }}>

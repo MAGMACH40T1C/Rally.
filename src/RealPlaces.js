@@ -1,0 +1,89 @@
+// Shows REAL places near the student for one kind of volunteer place:
+// name, address, distance, and a sign-up or website link when one is listed.
+import { Linking, Pressable, Text, View } from 'react-native';
+import { C, s } from './ui';
+import { NEARBY_MESSAGES } from './nearby';
+
+// Charity runs and school clubs aren't fixed places, so they get advice instead.
+const NO_SEARCH = {
+  'charity-run': 'Charity walks and runs happen on different days. Ask a trusted adult to check your town’s event calendar.',
+  'school-club': 'Ask your school counselor which service clubs or tutoring programs count for volunteer hours.',
+};
+
+function open(url) {
+  Linking.openURL(url).catch(() => {});
+}
+
+function LinkButton({ title, url, strong }) {
+  return (
+    <Pressable
+      onPress={() => open(url)}
+      accessibilityRole="link"
+      style={{
+        marginTop: 8,
+        marginRight: 8,
+        paddingVertical: 8,
+        paddingHorizontal: 12,
+        borderRadius: 10,
+        backgroundColor: strong ? C.brand : C.brandSoft,
+        alignSelf: 'flex-start',
+      }}
+    >
+      <Text style={{ fontWeight: '800', color: strong ? '#fff' : C.brand }}>{title} ↗</Text>
+    </Pressable>
+  );
+}
+
+function Place({ p, first }) {
+  return (
+    <View style={{ paddingVertical: 10, borderTopWidth: first ? 0 : 1, borderTopColor: C.line }}>
+      <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{p.name}</Text>
+      <Text style={[s.body, { fontSize: 14, marginTop: 2 }]}>
+        {p.address || 'Address not listed — look it up with a trusted adult'} · {p.miles} mi away
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+        {p.signUp ? <LinkButton title="Sign up to volunteer" url={p.signUp} strong /> : null}
+        {p.website ? <LinkButton title={p.signUp ? 'Website' : 'Website (look for “Volunteer”)'} url={p.website} /> : null}
+      </View>
+      {!p.signUp && !p.website ? (
+        <Text style={[s.body, { fontSize: 13, marginTop: 4 }]}>No website listed. A trusted adult can call or visit to ask.</Text>
+      ) : null}
+    </View>
+  );
+}
+
+// full: the place page (all results + safety note). Otherwise: just the closest one.
+export default function RealPlaces({ nearby, type, full }) {
+  if (NO_SEARCH[type]) return full ? <Text style={[s.body, { color: C.ink }]}>{NO_SEARCH[type]}</Text> : null;
+  if (!nearby || nearby.status === 'none') return null;
+  if (nearby.status !== 'ok') {
+    return <Text style={[s.body, { fontSize: 14, marginTop: 6 }]}>{NEARBY_MESSAGES[nearby.status] || NEARBY_MESSAGES.unavailable}</Text>;
+  }
+  const list = nearby.byType[type] || [];
+  if (list.length === 0) {
+    return (
+      <Text style={[s.body, { fontSize: 14, marginTop: 6 }]}>
+        None found within 10 miles on the map. A trusted adult can help you search.
+      </Text>
+    );
+  }
+  if (!full) {
+    const p = list[0];
+    return (
+      <Text style={[s.body, { fontSize: 14, marginTop: 6, color: C.ink }]}>
+        📍 Closest: <Text style={{ fontWeight: '800' }}>{p.name}</Text> · {p.miles} mi
+      </Text>
+    );
+  }
+  return (
+    <View>
+      {list.map((p, i) => (
+        <Place key={p.name} p={p} first={i === 0} />
+      ))}
+      <Text style={[s.body, { fontSize: 12, marginTop: 8 }]}>
+        Real places from the map ({nearby.source}). Hours and volunteer rules can change, so always check with the place
+        and a trusted adult before you go.
+      </Text>
+    </View>
+  );
+}

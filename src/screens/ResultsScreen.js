@@ -1,8 +1,9 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Badge, Button, C, Header, ageLine, s } from '../ui';
 import { nearText } from '../data/profile';
+import RealPlaces from '../RealPlaces';
 
-export default function ResultsScreen({ result, location, openPlace, go, goBack }) {
+export default function ResultsScreen({ result, location, nearby, openPlace, go, goBack }) {
   return (
     <View style={s.screen}>
       <Header title="Your matches" onBack={goBack} />
@@ -22,7 +23,8 @@ export default function ResultsScreen({ result, location, openPlace, go, goBack 
             </Text>
             <Text style={[s.body, { marginTop: 6 }]}>{why}</Text>
             <Text style={{ marginTop: 8, color: C.green, fontWeight: '700' }}>✅ Trusted · {ageLine(place)}</Text>
-            <Text style={{ marginTop: 8, color: C.brand, fontWeight: '800' }}>Read more ›</Text>
+            <RealPlaces nearby={nearby} type={place.id} />
+            <Text style={{ marginTop: 8, color: C.brand, fontWeight: '800' }}>See real places, addresses & sign-up ›</Text>
           </Pressable>
         ))}
 

@@ -53,7 +53,7 @@ export default function WelcomeScreen({ profile, onDone }) {
         onSubmitEditing={next}
       />
       <Text style={[s.body, { fontSize: 14 }]}>
-        Like 10001, or Austin, TX. Never type your home address. This stays only on this device.
+        Like 10001, or Austin, TX. Never type your home address. It’s only used to find real places near you, and is never sent to the AI.
       </Text>
       {tried && loc.problem ? err(loc.problem) : null}
 

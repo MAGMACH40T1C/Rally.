@@ -48,8 +48,16 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 ## Start screens (added)
 - Cover screen: tap anywhere (or the button) to start.
 - Two questions: "What do you want to be called?" (nickname only: one word, no numbers) and "What is your general location?" (a 5-digit ZIP code or City, State only; anything that looks like a street address is refused).
-- The nickname and location are saved only on the device. The location is never sent to the AI. It's only used on screen: home, Browse, place pages, results and safety tips say "near <your area>". Change both with "Change" on the home screen.
+- The nickname and location are saved only on the device. The location is never sent to the AI; it's only used to find real places on a free map. It's only used on screen: home, Browse, place pages, results and safety tips say "near <your area>". Change both with "Change" on the home screen.
 - Removed the "Why Rally. is different" box and other explainer text.
+
+## Real places near you (added)
+- The app shows REAL places near the student's ZIP code or city: name, address, distance, and a link.
+- How: the server part (`lib/nearby.js`, used by the local helper and the Vercel function `api/nearby.js`) turns the ZIP or "City, ST" into a map point with Zippopotam.us, then searches OpenStreetMap (Overpass API) within about 10 miles for Rally.'s trusted kinds of places. Both are free and need no keys or Vercel settings.
+- The AI is NOT used for places, so it can't make up addresses. The location is never sent to the AI.
+- Links: "Sign up to volunteer" only when the map lists a volunteer page; otherwise "Website". Only http/https links are allowed. Many places on the map have no website or full address, so the app says so.
+- Safety: only the ZIP or city leaves the device (to the map services), private places are hidden, and every list says to check with the place and a trusted adult first. Charity runs and school clubs aren't fixed places, so they show advice instead.
+- Map data © OpenStreetMap contributors (shown in the app).
 
 ## What's next
 - Test with real students and fix anything confusing.

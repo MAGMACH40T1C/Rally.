@@ -17,17 +17,20 @@ class ShowOnScreen extends Error {}
 export const FRIENDLY_ERROR =
   'Rally. couldn’t reach the AI right now. Please check KEYGEN_URL and KEYGEN_TOKEN in .env, and that the Rally. AI helper is running on your computer (and that your phone is on the same Wi-Fi).';
 
-export function aiUrl() {
+// Where the server part lives: the local helper, or the Vercel function online.
+export function serverUrl(name) {
   if (Platform.OS === 'web') {
     const host = window.location.hostname;
     const isLocal = host === 'localhost' || host === '127.0.0.1' || /^(192\.168|10)\./.test(host);
-    return isLocal ? `http://${host}:${HELPER_PORT}/match` : '/api/match';
+    return isLocal ? `http://${host}:${HELPER_PORT}/${name}` : `/api/${name}`;
   }
   // Expo Go tells us the computer's Wi-Fi address (like 192.168.1.20:8081).
   const hostUri = Constants.expoConfig?.hostUri || '';
   const host = hostUri.split(':')[0] || 'localhost';
-  return `http://${host}:${HELPER_PORT}/match`;
+  return `http://${host}:${HELPER_PORT}/${name}`;
 }
+
+export const aiUrl = () => serverUrl('match');
 
 // Only places the student is old enough for (with a trusted adult).
 export function placesForAge(ageGroupId) {

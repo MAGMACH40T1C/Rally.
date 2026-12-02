@@ -10,6 +10,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { answerWithKey, readModel } = require('../ai/rallyAI');
+const { findNearby } = require('../lib/nearby');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = 3001;
@@ -74,6 +75,17 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
   if (req.method === 'GET' && req.url === '/health') {
     return send(res, 200, { ok: true, keyLoaded: loadKeygenSettings(), model: readModel() });
+  }
+  if (req.method === 'POST' && (req.url === '/nearby' || req.url === '/api/nearby')) {
+    try {
+      const body = JSON.parse(await readBody(req));
+      const answer = await findNearby(body.location);
+      report(`Nearby search: ${answer.status}${answer.area ? ` (${answer.area})` : ''}.`);
+      return send(res, 200, answer);
+    } catch (e) {
+      report(`Nearby search problem: ${e.message}`);
+      return send(res, 502, { status: 'unavailable' });
+    }
   }
   if (req.method === 'POST' && (req.url === '/match' || req.url === '/api/match')) {
     report('The app asked for matches. Asking OpenAI...');

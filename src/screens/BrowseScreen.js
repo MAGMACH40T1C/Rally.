@@ -2,8 +2,9 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Badge, C, Header, ageLine, s } from '../ui';
 import { PLACES } from '../data/places';
 import { nearText } from '../data/profile';
+import RealPlaces from '../RealPlaces';
 
-export default function BrowseScreen({ location, openPlace, goBack }) {
+export default function BrowseScreen({ location, nearby, openPlace, goBack }) {
   return (
     <View style={s.screen}>
       <Header title={`Trusted places ${nearText(location)}`} onBack={goBack} />
@@ -15,6 +16,7 @@ export default function BrowseScreen({ location, openPlace, goBack }) {
               {p.emoji} {p.name}
             </Text>
             <Text style={[s.body, { marginTop: 4, fontSize: 14 }]}>{ageLine(p)}</Text>
+            <RealPlaces nearby={nearby} type={p.id} />
           </Pressable>
         ))}
       </ScrollView>

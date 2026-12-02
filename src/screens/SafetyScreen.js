@@ -19,9 +19,10 @@ export default function SafetyScreen({ location, goBack }) {
       <Header title="Safety tips" onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
         {[
-          ['📍', `Stay close to home`, `Pick places ${nearText(location)} that a trusted adult can easily drive you to and pick you up from.`],
+          ['📍', `Check before you go`, `Rally. shows real places from a map, but hours and rules change. Always check with the place and a trusted adult first.`],
+          ['🚗', `Stay close to home`, `Pick places ${nearText(location)} that a trusted adult can easily drive you to and pick you up from.`],
           ...TIPS,
-          ['🏠', 'Keep your location general', 'Rally. only knows your ZIP code or city, and keeps it on this device. Never share your home address in any app or chat.'],
+          ['🏠', 'Keep your location general', 'Rally. only knows your ZIP code or city. It uses it to find real places on a free map, and never sends it to the AI. Never share your home address in any app or chat.'],
         ].map(([emoji, title, text]) => (
           <View key={title} style={[s.card, { flexDirection: 'row' }]}>
             <Text style={{ fontSize: 28, marginRight: 12 }}>{emoji}</Text>

@@ -15,6 +15,7 @@ import SafetyScreen from './src/screens/SafetyScreen';
 import CoverScreen from './src/screens/CoverScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import { EMPTY_PROFILE } from './src/data/profile';
+import { fetchNearby } from './src/nearby';
 
 // Saved only on this device: checklist answers, nickname and general location.
 // AI answers (chats) are never saved, and the location is never sent to the AI.
@@ -24,6 +25,19 @@ const PROFILE_KEY = 'rally.profile.v1';
 export default function App() {
   const [stack, setStack] = useState([{ name: 'cover' }]);
   const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const [nearby, setNearby] = useState({ status: 'none' });
+  const [nearbyTry, setNearbyTry] = useState(0);
+
+  // Real places near the student's ZIP or city (not saved; asked again each time).
+  useEffect(() => {
+    if (!profile.location) return;
+    let alive = true;
+    setNearby({ status: 'loading' });
+    fetchNearby(profile.location).then((n) => alive && setNearby(n));
+    return () => {
+      alive = false;
+    };
+  }, [profile.location?.label, nearbyTry]);
   const [answers, setAnswers] = useState(EMPTY_ANSWERS);
   const [result, setResult] = useState(null);
 
@@ -85,15 +99,16 @@ export default function App() {
         setAnswers={updateAnswers}
         goBack={goBack}
         onResults={(r) => {
+          if (nearby.status === 'unavailable') setNearbyTry((n) => n + 1);
           setResult(r);
           go('results');
         }}
       />
     );
   else if (top.name === 'results' && result)
-    screen = <ResultsScreen result={result} location={profile.location} openPlace={openPlace} go={go} goBack={goBack} />;
-  else if (top.name === 'browse') screen = <BrowseScreen location={profile.location} openPlace={openPlace} goBack={goBack} />;
-  else if (top.name === 'place') screen = <PlaceScreen placeId={top.placeId} location={profile.location} go={go} goBack={goBack} />;
+    screen = <ResultsScreen result={result} location={profile.location} nearby={nearby} openPlace={openPlace} go={go} goBack={goBack} />;
+  else if (top.name === 'browse') screen = <BrowseScreen location={profile.location} nearby={nearby} openPlace={openPlace} goBack={goBack} />;
+  else if (top.name === 'place') screen = <PlaceScreen placeId={top.placeId} location={profile.location} nearby={nearby} go={go} goBack={goBack} />;
   else if (top.name === 'safety') screen = <SafetyScreen location={profile.location} goBack={goBack} />;
   else screen = <HomeScreen go={go} profile={profile} editProfile={() => go('welcome')} />;
 
