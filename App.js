@@ -38,6 +38,9 @@ export default function App() {
       alive = false;
     };
   }, [profile.location?.label, nearbyTry]);
+
+  // Lets the "Try again" button search again after a temporary problem.
+  const nearbyWithRetry = { ...nearby, retry: () => setNearbyTry((n) => n + 1) };
   const [answers, setAnswers] = useState(EMPTY_ANSWERS);
   const [result, setResult] = useState(null);
 
@@ -106,9 +109,9 @@ export default function App() {
       />
     );
   else if (top.name === 'results' && result)
-    screen = <ResultsScreen result={result} location={profile.location} nearby={nearby} openPlace={openPlace} go={go} goBack={goBack} />;
-  else if (top.name === 'browse') screen = <BrowseScreen location={profile.location} nearby={nearby} openPlace={openPlace} goBack={goBack} />;
-  else if (top.name === 'place') screen = <PlaceScreen placeId={top.placeId} location={profile.location} nearby={nearby} go={go} goBack={goBack} />;
+    screen = <ResultsScreen result={result} location={profile.location} nearby={nearbyWithRetry} openPlace={openPlace} go={go} goBack={goBack} />;
+  else if (top.name === 'browse') screen = <BrowseScreen location={profile.location} nearby={nearbyWithRetry} openPlace={openPlace} goBack={goBack} />;
+  else if (top.name === 'place') screen = <PlaceScreen placeId={top.placeId} location={profile.location} nearby={nearbyWithRetry} go={go} goBack={goBack} />;
   else if (top.name === 'safety') screen = <SafetyScreen location={profile.location} goBack={goBack} />;
   else screen = <HomeScreen go={go} profile={profile} editProfile={() => go('welcome')} />;
 

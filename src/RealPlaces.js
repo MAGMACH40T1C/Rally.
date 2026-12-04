@@ -52,13 +52,33 @@ function Place({ p, first }) {
   );
 }
 
+// Loading or problem message, with a "Try again" button for temporary problems.
+export function NearbyStatus({ nearby, boxed }) {
+  if (!nearby || nearby.status === 'ok' || nearby.status === 'none') return null;
+  const canRetry = nearby.retry && ['unavailable', 'unavailable_online', 'busy'].includes(nearby.status);
+  return (
+    <View style={boxed ? [s.card, { marginBottom: 14 }] : null}>
+      <Text style={[s.body, { fontSize: 14, marginTop: boxed ? 0 : 6 }]}>
+        {NEARBY_MESSAGES[nearby.status] || NEARBY_MESSAGES.unavailable}
+      </Text>
+      {canRetry ? (
+        <Pressable
+          onPress={nearby.retry}
+          accessibilityRole="button"
+          style={{ marginTop: 10, alignSelf: 'flex-start', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, backgroundColor: C.brand }}
+        >
+          <Text style={{ color: '#fff', fontWeight: '800' }}>↻ Try again</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
 // full: the place page (all results + safety note). Otherwise: just the closest one.
 export default function RealPlaces({ nearby, type, full }) {
   if (NO_SEARCH[type]) return full ? <Text style={[s.body, { color: C.ink }]}>{NO_SEARCH[type]}</Text> : null;
   if (!nearby || nearby.status === 'none') return null;
-  if (nearby.status !== 'ok') {
-    return <Text style={[s.body, { fontSize: 14, marginTop: 6 }]}>{NEARBY_MESSAGES[nearby.status] || NEARBY_MESSAGES.unavailable}</Text>;
-  }
+  if (nearby.status !== 'ok') return full ? <NearbyStatus nearby={nearby} /> : null;
   const list = nearby.byType[type] || [];
   if (list.length === 0) {
     return (

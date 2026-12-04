@@ -46,7 +46,7 @@ export const NEARBY_MESSAGES = {
   not_found: 'We couldn’t find that ZIP code or city. Tap “Change” on the home screen to fix it.',
   bad_location: 'Please set your ZIP code or city again with “Change” on the home screen.',
   unavailable: 'Couldn’t load nearby places right now. Make sure the Rally. AI helper is running, then try again.',
-  unavailable_online: 'Couldn’t load nearby places right now. The map service may be busy, so please try again in a minute.',
+  unavailable_online: 'Couldn’t load nearby places right now. The map service may be busy, so please try again.',
   busy: 'Too many searches. Wait a minute and try again.',
   old_helper: 'The Rally. AI helper needs a restart. Close all the black Rally windows, then double-click Start Rally (Web).bat again.',
 };
