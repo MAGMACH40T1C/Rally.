@@ -11,6 +11,7 @@ const os = require('os');
 const path = require('path');
 const { answerWithKey, readModel } = require('../ai/rallyAI');
 const { findNearby } = require('../lib/nearby');
+const { checkVolunteerPages } = require('../lib/volunteer');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = 3001;
@@ -76,10 +77,18 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/health') {
     return send(res, 200, { ok: true, keyLoaded: loadKeygenSettings(), model: readModel() });
   }
+  if (req.method === 'POST' && (req.url === '/volunteer-check' || req.url === '/api/volunteer-check')) {
+    try {
+      const body = JSON.parse(await readBody(req));
+      return send(res, 200, { checks: await checkVolunteerPages(body.websites) });
+    } catch (e) {
+      return send(res, 502, { error: 'check_failed' });
+    }
+  }
   if (req.method === 'POST' && (req.url === '/nearby' || req.url === '/api/nearby')) {
     try {
       const body = JSON.parse(await readBody(req));
-      const answer = await findNearby(body.location);
+      const answer = await findNearby(body.location, { check: checkVolunteerPages });
       report(`Nearby search: ${answer.status}${answer.area ? ` (${answer.area})` : ''}.`);
       return send(res, 200, answer);
     } catch (e) {

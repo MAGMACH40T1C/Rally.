@@ -11,6 +11,9 @@
     },
     "api/nearby.js": {
       "maxDuration": 60
+    },
+    "api/volunteer-check.js": {
+      "maxDuration": 60
     }
   },
   "rewrites": [

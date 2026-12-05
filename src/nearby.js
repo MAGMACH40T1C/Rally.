@@ -4,7 +4,7 @@
 // 2. If that fails, asks the free map services directly from this device,
 //    because the map servers sometimes refuse busy cloud servers like Vercel's.
 import { isOnline, serverUrl } from './askAI';
-import { findNearby } from '../lib/nearby';
+import { searchNearby, applyVolunteerChecks, websitesIn } from '../lib/nearby';
 
 async function askServer(location) {
   const controller = new AbortController();
@@ -27,14 +27,31 @@ async function askServer(location) {
   }
 }
 
+async function checkWebsites(websites) {
+  if (!websites.length) return {};
+  try {
+    const res = await fetch(serverUrl('volunteer-check'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ websites }),
+    });
+    const data = await res.json();
+    return data.checks || null;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchNearby(location) {
   if (!location) return { status: 'none' };
   const fromServer = await askServer(location);
   if (['ok', 'not_found', 'bad_location', 'busy'].includes(fromServer.status)) return fromServer;
 
-  // Backup: search straight from this device.
+  // Backup: search straight from this device, then ask the server to check
+  // the places' websites for volunteer pages (browsers can't read other sites).
   try {
-    const direct = await findNearby({ kind: location.kind, label: location.label });
+    const direct = await searchNearby({ kind: location.kind, label: location.label });
+    if (direct && direct.status === 'ok') return applyVolunteerChecks(direct, await checkWebsites(websitesIn(direct)));
     if (direct && direct.status) return direct;
   } catch {}
   if (fromServer.status === 'old_helper') return fromServer;

@@ -41,13 +41,17 @@ function Place({ p, first }) {
       <Text style={[s.body, { fontSize: 14, marginTop: 2 }]}>
         {p.address || 'Address not listed — look it up with a trusted adult'} · {p.miles} mi away
       </Text>
+      {p.confirmed ? (
+        <Text style={{ fontSize: 13, fontWeight: '800', color: C.green, marginTop: 4 }}>✅ Has a volunteer page on its own website</Text>
+      ) : (
+        <Text style={{ fontSize: 13, fontWeight: '700', color: C.accent, marginTop: 4 }}>
+          Volunteering not confirmed — a trusted adult can call or visit to ask.
+        </Text>
+      )}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {p.signUp ? <LinkButton title="Sign up to volunteer" url={p.signUp} strong /> : null}
-        {p.website ? <LinkButton title={p.signUp ? 'Website' : 'Website (look for “Volunteer”)'} url={p.website} /> : null}
+        {p.volunteerUrl ? <LinkButton title="Volunteer sign-up page" url={p.volunteerUrl} strong /> : null}
+        {!p.volunteerUrl && p.website ? <LinkButton title="Website" url={p.website} /> : null}
       </View>
-      {!p.signUp && !p.website ? (
-        <Text style={[s.body, { fontSize: 13, marginTop: 4 }]}>No website listed. A trusted adult can call or visit to ask.</Text>
-      ) : null}
     </View>
   );
 }
@@ -91,7 +95,9 @@ export default function RealPlaces({ nearby, type, full }) {
     const p = list[0];
     return (
       <Text style={[s.body, { fontSize: 14, marginTop: 6, color: C.ink }]}>
-        📍 Closest: <Text style={{ fontWeight: '800' }}>{p.name}</Text> · {p.miles} mi
+        {p.confirmed ? '✅ ' : '📍 '}
+        {p.confirmed ? 'Volunteer at: ' : 'Closest: '}
+        <Text style={{ fontWeight: '800' }}>{p.name}</Text> · {p.miles} mi
       </Text>
     );
   }
@@ -101,8 +107,8 @@ export default function RealPlaces({ nearby, type, full }) {
         <Place key={p.name} p={p} first={i === 0} />
       ))}
       <Text style={[s.body, { fontSize: 12, marginTop: 8 }]}>
-        Real places from the map ({nearby.source}). Hours and volunteer rules can change, so always check with the place
-        and a trusted adult before you go.
+        Real places from the map ({nearby.source}). “✅” means Rally. found a volunteer page on the place’s own website.
+        Age rules and openings change, so always check the page with a trusted adult before you go.
       </Text>
     </View>
   );

@@ -60,6 +60,10 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 - Links: "Sign up to volunteer" only when the map lists a volunteer page; otherwise "Website". Only http/https links are allowed. Many places on the map have no website or full address, so the app says so.
 - Safety: only the ZIP or city leaves the device (to the map services), private places and book boxes at people's homes ("Little Free Library", "Library Box") are hidden, public places are listed first, and every list says to check with the place and a trusted adult first. Charity runs and school clubs aren't fixed places, so they show advice instead.
 - Backup: if the server part can't get places (the free map servers sometimes refuse busy cloud servers like Vercel's), the app asks the map services directly from the device. Only the ZIP or a map point is sent, never a name or address. When the server fails, the reason is written to Vercel → Logs ("Nearby search problem").
+- Volunteer check (`lib/volunteer.js`, server only): for each place with a website, the server opens the place's OWN website and looks for a link to a volunteer page (on the same website, or a known volunteer sign-up service like Galaxy Digital or VolunteerMatch). If there's none on the homepage, it checks one "Get involved"/"Support us" page. Answers are reused for a day.
+- Order: for each kind of place, places with a confirmed volunteer page are shown FIRST and ONLY those, with a "Volunteer sign-up page" button. If none are confirmed, the other real places are shown, marked "Volunteering not confirmed".
+- When the app searched from the device (backup), it asks the server to check the websites through `api/volunteer-check.js` (or the helper's /volunteer-check), because browsers can't read other websites.
+- Safety: the checker only visits normal public http(s) websites (never local or private network addresses), only reads links, and only trusts volunteer links on the place's own website or a known volunteer service.
 - Map data © OpenStreetMap contributors (shown in the app).
 
 ## What's next

@@ -2,6 +2,7 @@
 // Uses free map data (Zippopotam.us + OpenStreetMap). The AI is not involved.
 
 const { findNearby } = require('../lib/nearby');
+const { checkVolunteerPages } = require('../lib/volunteer');
 
 const recent = new Map();
 function tooMany(ip) {
@@ -18,7 +19,7 @@ module.exports = async function handler(req, res) {
   if (tooMany(ip)) return res.status(429).json({ status: 'busy' });
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    return res.status(200).json(await findNearby(body && body.location));
+    return res.status(200).json(await findNearby(body && body.location, { check: checkVolunteerPages }));
   } catch (e) {
     console.log('Nearby search problem:', e.message);
     return res.status(502).json({ status: 'unavailable', reason: String(e.message).slice(0, 300) });
