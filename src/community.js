@@ -1,9 +1,9 @@
-// community.js — asks the server part for shared reviews and sends reports.
+// community.js — asks the server part for shared star ratings and sends reports.
 import { serverUrl } from './askAI';
 import { deviceId } from './mine';
 
 export const NOT_SET_UP =
-  'Reviews and reports aren’t switched on yet. (The app owner needs to connect a database in Vercel.)';
+  'Ratings and reports aren’t switched on yet. (The app owner needs to connect a database in Vercel.)';
 export const UNAVAILABLE = 'Couldn’t reach Rally. right now. Please try again in a minute.';
 
 async function call(action, body = {}) {
@@ -24,10 +24,8 @@ async function call(action, body = {}) {
 }
 
 export const getSummaries = (keys) => call('summaries', { keys });
-export const getReviews = (key) => call('reviews', { key });
-export const postReview = (key, rating, text) => call('review', { key, rating, text });
+export const ratePlace = (key, rating) => call('rate', { key, rating });
 export const reportPlace = (key, name, reason, note) => call('report', { key, name, reason, note });
-export const reportReview = (reviewId) => call('report-review', { reviewId });
 
 export const REPORT_REASONS = [
   { id: 'unsafe', label: '⚠️ It feels unsafe' },

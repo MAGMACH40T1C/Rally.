@@ -54,7 +54,7 @@ function Place({ p, first, type, onOpen, summary, saved }) {
       </View>
       {summary && summary.count ? (
         <Text style={{ fontSize: 13, color: '#B7791F', fontWeight: '800', marginTop: 2 }}>
-          ★ {summary.rating} · {summary.count} review{summary.count > 1 ? 's' : ''}
+          ★ {summary.rating} average · {summary.count} rating{summary.count > 1 ? 's' : ''}
         </Text>
       ) : null}
       <Text style={[s.body, { fontSize: 14, marginTop: 2 }]}>
@@ -141,7 +141,7 @@ export default function RealPlaces({ nearby, type, full, onOpen, summaries, save
         />
       ))}
       <Text style={[s.body, { fontSize: 12, marginTop: 8 }]}>
-        Tap a place to save, share, rate, report it, or get reminders. Real places from the map ({nearby.source}). “✅” means Rally. found a volunteer page on the place’s own website.
+        Tap a place to rate, save, share, report it, or get reminders. Real places from the map ({nearby.source}). “✅” means Rally. found a volunteer page on the place’s own website.
         Age rules and openings change, so always check the page with a trusted adult before you go.
       </Text>
     </View>

@@ -1,12 +1,12 @@
-// One REAL place: save it, share it, report it, see and write reviews,
+// One REAL place: rate it (1–5 stars), save it, share it, report it,
 // and add a volunteer day you signed up for (with reminders).
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, C, Header, Spinner, s } from '../ui';
+import { Button, C, Header, s } from '../ui';
 import { tap, success } from '../feel';
 import { getPlace } from '../data/places';
 import { sharePlace } from '../share';
-import { getReviews, postReview, reportPlace, reportReview, REPORT_REASONS } from '../community';
+import { ratePlace, reportPlace, REPORT_REASONS } from '../community';
 import { formatWhen, googleCalendarUrl, downloadIcs } from '../reminders';
 import { Platform } from 'react-native';
 
@@ -80,15 +80,12 @@ function nextSaturdayAt10() {
   return d;
 }
 
-export default function RealPlaceScreen({ place, summary, isFavorite, onToggleFavorite, onAddEvent, onReported, goBack }) {
+export default function RealPlaceScreen({ place, summary, myRating, onRated, isFavorite, onToggleFavorite, onAddEvent, onReported, goBack }) {
   const kind = getPlace(place.type);
   const [note, setNote] = useState('');
   const [panel, setPanel] = useState(null); // 'report' | 'event' | null
-  const [reviews, setReviews] = useState({ state: 'loading', list: [] });
-  const [myStars, setMyStars] = useState(0);
-  const [comment, setComment] = useState('');
-  const [posting, setPosting] = useState(false);
-  const [reviewMsg, setReviewMsg] = useState(null);
+  const [sending, setSending] = useState(false);
+  const [rateMsg, setRateMsg] = useState(null);
   const [reason, setReason] = useState(null);
   const [reportNote, setReportNote] = useState('');
   const [reportMsg, setReportMsg] = useState(null);
@@ -101,33 +98,23 @@ export default function RealPlaceScreen({ place, summary, isFavorite, onToggleFa
     setTimeout(() => setNote(''), 2500);
   };
 
-  async function loadReviews() {
-    const r = await getReviews(place.key);
-    setReviews(r.ok ? { state: 'ok', list: r.reviews } : { state: 'error', list: [], message: r.message });
-  }
-  useEffect(() => {
-    loadReviews();
-  }, [place.key]);
-
   async function share() {
     const r = await sharePlace(place);
     if (r === 'copied') flash('🔗 Copied! Paste it in a message to a friend.');
     else if (r === 'failed') flash('Couldn’t share. Try again.');
   }
 
-  async function sendReview() {
-    if (!myStars) return setReviewMsg({ bad: true, text: 'Tap 1 to 5 stars first.' });
-    setPosting(true);
-    setReviewMsg(null);
-    const r = await postReview(place.key, myStars, comment);
-    setPosting(false);
+  // One tap sends the rating. Only people who rate are counted in the average.
+  async function rate(stars) {
+    if (myRating || sending) return;
+    setSending(true);
+    setRateMsg(null);
+    const r = await ratePlace(place.key, stars);
+    setSending(false);
     if (r.ok) {
       success();
-      setMyStars(0);
-      setComment('');
-      setReviewMsg({ text: '✅ Thanks! Your review is posted.' });
-      loadReviews();
-    } else setReviewMsg({ bad: true, text: r.message });
+      onRated(place.key, stars, !r.already);
+    } else setRateMsg(r.message);
   }
 
   async function sendReport() {
@@ -142,14 +129,6 @@ export default function RealPlaceScreen({ place, summary, isFavorite, onToggleFa
           : '✅ This place is now hidden for you. (Reports can’t be sent until the app owner connects a database.)',
       });
     } else setReportMsg({ bad: true, text: r.message });
-  }
-
-  async function flagReview(id) {
-    const r = await reportReview(id);
-    if (r.ok) {
-      flash('✅ Thanks. That comment is hidden.');
-      loadReviews();
-    } else flash(r.message);
   }
 
   function addDay() {
@@ -189,14 +168,14 @@ export default function RealPlaceScreen({ place, summary, isFavorite, onToggleFa
         <Text style={[s.body, { marginTop: 4 }]}>
           📍 {place.address || 'Address not listed — look it up with a trusted adult'} · {place.miles} mi away
         </Text>
-        {summary && summary.count ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
-            <Stars value={summary.rating} />
-            <Text style={[s.body, { fontSize: 14, marginLeft: 6 }]}>
-              {summary.rating} · {summary.count} review{summary.count > 1 ? 's' : ''}
-            </Text>
-          </View>
-        ) : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
+          <Stars value={summary && summary.count ? summary.rating : 0} />
+          <Text style={[s.body, { fontSize: 14, marginLeft: 6 }]}>
+            {summary && summary.count
+              ? `${summary.rating} average · ${summary.count} rating${summary.count > 1 ? 's' : ''}`
+              : 'No ratings yet'}
+          </Text>
+        </View>
         {place.confirmed ? (
           <Text style={{ fontWeight: '800', color: C.green, marginTop: 8 }}>✅ Has a volunteer page on its own website</Text>
         ) : (
@@ -282,43 +261,24 @@ export default function RealPlaceScreen({ place, summary, isFavorite, onToggleFa
         ) : null}
 
         <Text style={s.h2}>Rate your experience</Text>
-        <View style={s.card}>
-          <Stars value={myStars} size={34} onPick={setMyStars} />
-          <TextInput
-            value={comment}
-            onChangeText={setComment}
-            placeholder="What was it like? (optional)"
-            placeholderTextColor="#9AA0B5"
-            maxLength={200}
-            multiline
-            style={[input, { minHeight: 70, textAlignVertical: 'top' }]}
-          />
-          <Text style={[s.body, { fontSize: 12 }]}>
-            Shown as “A Rally. volunteer” — never your name. Comments are checked first. No phone numbers, emails, links, addresses or social media.
-          </Text>
-          {reviewMsg ? <Text style={{ marginTop: 8, fontWeight: '700', color: reviewMsg.bad ? C.accent : C.green }}>{reviewMsg.text}</Text> : null}
-          <Button title={posting ? 'Checking…' : 'Post review'} onPress={sendReview} disabled={posting} loading={posting} />
+        <View style={[s.card, { alignItems: 'center' }]}>
+          {myRating ? (
+            <View style={{ alignItems: 'center' }}>
+              <Stars value={myRating} size={34} />
+              <Text style={{ fontSize: 18, fontWeight: '900', color: C.green, marginTop: 8 }}>Thanks for rating! 🙌</Text>
+              <Text style={[s.body, { fontSize: 14 }]}>
+                You gave it {myRating} star{myRating > 1 ? 's' : ''}.
+              </Text>
+            </View>
+          ) : (
+            <View style={{ alignItems: 'center' }}>
+              <Text style={[s.body, { color: C.ink, marginBottom: 8 }]}>How many stars would you give it?</Text>
+              <Stars value={0} size={40} onPick={rate} />
+              {sending ? <Text style={[s.body, { fontSize: 14, marginTop: 6 }]}>Sending…</Text> : null}
+              {rateMsg ? <Text style={{ marginTop: 8, fontWeight: '700', color: C.accent, textAlign: 'center' }}>{rateMsg}</Text> : null}
+            </View>
+          )}
         </View>
-
-        <Text style={s.h2}>What volunteers said</Text>
-        {reviews.state === 'loading' ? <Spinner label="Loading reviews..." /> : null}
-        {reviews.state === 'error' ? <Text style={[s.body, { fontSize: 14 }]}>{reviews.message}</Text> : null}
-        {reviews.state === 'ok' && reviews.list.length === 0 ? <Text style={[s.body, { fontSize: 14 }]}>No reviews yet. Be the first!</Text> : null}
-        {reviews.list.map((r) => (
-          <View key={r.id} style={s.card}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Stars value={r.rating} />
-              <Text style={[s.body, { fontSize: 12 }]}>{new Date(r.at).toLocaleDateString()}</Text>
-            </View>
-            {r.text ? <Text style={{ fontSize: 15, color: C.ink, marginTop: 6 }}>{r.text}</Text> : null}
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-              <Text style={[s.body, { fontSize: 12 }]}>{r.by}</Text>
-              <Pressable onPress={() => flagReview(r.id)} accessibilityRole="button" hitSlop={8}>
-                <Text style={{ fontSize: 12, fontWeight: '800', color: C.accent }}>🚩 Report comment</Text>
-              </Pressable>
-            </View>
-          </View>
-        ))}
       </ScrollView>
     </View>
   );

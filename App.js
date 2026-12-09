@@ -17,7 +17,7 @@ import CoverScreen from './src/screens/CoverScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import RealPlaceScreen from './src/screens/RealPlaceScreen';
 import SavedScreen from './src/screens/SavedScreen';
-import { loadMine, placeKey, saveEvents, saveFavorites, saveHidden } from './src/mine';
+import { loadMine, placeKey, saveEvents, saveFavorites, saveHidden, saveRatings } from './src/mine';
 import { getSummaries } from './src/community';
 import { cancelReminders, scheduleReminders } from './src/reminders';
 import { EMPTY_PROFILE } from './src/data/profile';
@@ -57,6 +57,7 @@ export default function App() {
   const [favorites, setFavorites] = useState([]);
   const [events, setEvents] = useState([]);
   const [hidden, setHidden] = useState([]);
+  const [myRatings, setMyRatings] = useState({});
   const [summaries, setSummaries] = useState({});
   const [ageFilter, setAgeFilter] = useState(null);
 
@@ -65,6 +66,7 @@ export default function App() {
       setFavorites(m.favorites);
       setEvents(m.events);
       setHidden(m.hidden);
+      setMyRatings(m.ratings);
     });
   }, []);
 
@@ -106,6 +108,20 @@ export default function App() {
     const next = events.filter((x) => x.id !== id);
     setEvents(next);
     saveEvents(next);
+  }
+  // Remembers my stars, and updates the average right away.
+  function rated(key, stars, isNew) {
+    const next = { ...myRatings, [key]: stars };
+    setMyRatings(next);
+    saveRatings(next);
+    if (isNew) {
+      setSummaries((old) => {
+        const cur = old[key] || { rating: 0, count: 0 };
+        const count = cur.count + 1;
+        const rating = Math.round(((cur.rating * cur.count + stars) / count) * 10) / 10;
+        return { ...old, [key]: { ...cur, rating, count } };
+      });
+    }
   }
   function hidePlace(key) {
     const next = hidden.includes(key) ? hidden : [...hidden, key];
@@ -273,6 +289,8 @@ export default function App() {
         <RealPlaceScreen
           place={top.place}
           summary={summaries[top.place.key]}
+          myRating={myRatings[top.place.key]}
+          onRated={rated}
           isFavorite={savedKeys.has(top.place.key)}
           onToggleFavorite={toggleFavorite}
           onAddEvent={addEvent}
