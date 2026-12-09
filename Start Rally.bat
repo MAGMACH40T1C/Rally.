@@ -23,13 +23,9 @@ where node >nul 2>nul
 if errorlevel 1 goto nonode
 for /f %%v in ('node -v') do echo   Node.js %%v is ready.
 
-rem --- 2. First time only: install packages and check them ---
-if exist node_modules goto ready
-echo   Installing Rally.'s packages - this takes a few minutes the first time...
+rem --- 2. Install any new packages - quick if nothing changed ---
+echo   Checking Rally.'s packages...
 call npm install
-call npx expo install --fix
-call npx expo-doctor
-:ready
 
 rem --- Close any old Rally. helper or Expo still running ---
 powershell -NoProfile -Command "foreach($p in 3001,8081){Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }}"

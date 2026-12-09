@@ -1,7 +1,7 @@
 // Shows REAL places near the student for one kind of volunteer place:
 // name, address, distance, and a sign-up or website link when one is listed.
 import { Linking, Pressable, Text, View } from 'react-native';
-import { C, s } from './ui';
+import { C, Spinner, s } from './ui';
 import { NEARBY_MESSAGES } from './nearby';
 
 // Charity runs and school clubs aren't fixed places, so they get advice instead.
@@ -59,6 +59,13 @@ function Place({ p, first }) {
 // Loading or problem message, with a "Try again" button for temporary problems.
 export function NearbyStatus({ nearby, boxed }) {
   if (!nearby || nearby.status === 'ok' || nearby.status === 'none') return null;
+  if (nearby.status === 'loading') {
+    return (
+      <View style={boxed ? [s.card, { marginBottom: 14 }] : null}>
+        <Spinner label={NEARBY_MESSAGES.loading} />
+      </View>
+    );
+  }
   const canRetry = nearby.retry && ['unavailable', 'unavailable_online', 'busy'].includes(nearby.status);
   return (
     <View style={boxed ? [s.card, { marginBottom: 14 }] : null}>

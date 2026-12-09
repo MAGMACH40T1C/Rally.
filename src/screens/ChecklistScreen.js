@@ -79,7 +79,7 @@ export default function ChecklistScreen({ answers, setAnswers, onResults, goBack
           </View>
         ) : null}
 
-        <Button title={thinking ? 'Thinking…' : '✨ Find my matches'} onPress={ask} disabled={!canAsk} style={{ marginTop: 20 }} />
+        <Button title={thinking ? 'Thinking…' : '✨ Find my matches'} onPress={ask} disabled={!canAsk} loading={thinking} style={{ marginTop: 20 }} />
       </ScrollView>
     </View>
   );

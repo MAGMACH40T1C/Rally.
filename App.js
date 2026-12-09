@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { C } from './src/ui';
+import { C, TabBar } from './src/ui';
+import { ScreenTransition, success } from './src/feel';
 import { EMPTY_ANSWERS } from './src/data/checklist';
 import HomeScreen from './src/screens/HomeScreen';
 import ChecklistScreen from './src/screens/ChecklistScreen';
@@ -22,11 +23,29 @@ import { fetchNearby } from './src/nearby';
 const SAVE_KEY = 'rally.checklist.v1';
 const PROFILE_KEY = 'rally.profile.v1';
 
+// The bottom tabs. Each tab keeps its own history of screens.
+const TABS = [
+  { id: 'home', label: 'Home', icon: '🏠', root: 'home' },
+  { id: 'match', label: 'Match', icon: '✨', root: 'checklist' },
+  { id: 'places', label: 'Places', icon: '📍', root: 'browse' },
+  { id: 'safety', label: 'Safety', icon: '🛡️', root: 'safety' },
+];
+const TAB_FOR_ROOT = Object.fromEntries(TABS.map((t) => [t.root, t.id]));
+const FRESH_STACKS = Object.fromEntries(TABS.map((t) => [t.id, [{ name: t.root }]]));
+
 export default function App() {
-  const [stack, setStack] = useState([{ name: 'cover' }]);
+  // phase: 'cover' -> 'welcome' (the two questions) -> 'app' (tabs)
+  const [phase, setPhase] = useState('cover');
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [tab, setTab] = useState('home');
+  const [stacks, setStacks] = useState(FRESH_STACKS);
+  const direction = useRef('tab');
+
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [nearby, setNearby] = useState({ status: 'none' });
   const [nearbyTry, setNearbyTry] = useState(0);
+  const [answers, setAnswers] = useState(EMPTY_ANSWERS);
+  const [result, setResult] = useState(null);
 
   // Real places near the student's ZIP or city (not saved; asked again each time).
   useEffect(() => {
@@ -41,8 +60,6 @@ export default function App() {
 
   // Lets the "Try again" button search again after a temporary problem.
   const nearbyWithRetry = { ...nearby, retry: () => setNearbyTry((n) => n + 1) };
-  const [answers, setAnswers] = useState(EMPTY_ANSWERS);
-  const [result, setResult] = useState(null);
 
   useEffect(() => {
     AsyncStorage.getItem(SAVE_KEY)
@@ -65,66 +82,127 @@ export default function App() {
     AsyncStorage.setItem(SAVE_KEY, JSON.stringify(next)).catch(() => {});
   }
 
-  const go = (name, params = {}) => setStack((st) => [...st, { name, ...params }]);
-  const goBack = () => setStack((st) => (st.length > 1 ? st.slice(0, -1) : st));
+  const stack = stacks[tab];
+  const top = stack[stack.length - 1];
 
+  function selectTab(id) {
+    direction.current = 'tab';
+    if (id === tab) {
+      // Tapping the tab you're on goes back to its first screen, like real apps.
+      setStacks((st) => ({ ...st, [id]: st[id].slice(0, 1) }));
+    } else {
+      setTab(id);
+    }
+  }
+
+  // A button that opens a tab's main screen goes straight to it (the tab bar
+  // itself remembers where you were). Anything else opens on top.
+  function go(name, params = {}) {
+    const rootTab = TAB_FOR_ROOT[name];
+    if (rootTab) {
+      direction.current = 'tab';
+      setStacks((st) => ({ ...st, [rootTab]: st[rootTab].slice(0, 1) }));
+      setTab(rootTab);
+      return;
+    }
+    direction.current = 'forward';
+    setStacks((st) => ({ ...st, [tab]: [...st[tab], { name, ...params }] }));
+  }
+
+  function goBack() {
+    direction.current = 'back';
+    setStacks((st) => ({ ...st, [tab]: st[tab].length > 1 ? st[tab].slice(0, -1) : st[tab] }));
+  }
+
+  // Android back button: back within the tab, then back to Home.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (phase !== 'app') return false;
+      if (editingProfile) {
+        setEditingProfile(false);
+        return true;
+      }
       if (stack.length > 1) {
         goBack();
+        return true;
+      }
+      if (tab !== 'home') {
+        selectTab('home');
         return true;
       }
       return false;
     });
     return () => sub.remove();
-  }, [stack.length]);
+  }, [phase, editingProfile, stack.length, tab]);
 
-  const top = stack[stack.length - 1];
   const openPlace = (id) => go('place', { placeId: id });
+  const backIfAny = stack.length > 1 ? goBack : undefined;
 
   let screen;
-  if (top.name === 'cover') screen = <CoverScreen onStart={() => setStack([{ name: 'welcome', first: true }])} />;
-  else if (top.name === 'welcome')
+  let showTabs = false;
+  if (phase === 'cover') {
+    screen = <CoverScreen onStart={() => setPhase('welcome')} />;
+  } else if (phase === 'welcome' || editingProfile) {
     screen = (
       <WelcomeScreen
         profile={profile}
         onDone={(p) => {
           saveProfile(p);
-          if (top.first) setStack([{ name: 'home' }]);
-          else goBack();
+          direction.current = 'tab';
+          setEditingProfile(false);
+          setPhase('app');
         }}
       />
     );
-  else if (top.name === 'checklist')
-    screen = (
-      <ChecklistScreen
-        answers={answers}
-        setAnswers={updateAnswers}
-        goBack={goBack}
-        onResults={(r) => {
-          if (nearby.status === 'unavailable') setNearbyTry((n) => n + 1);
-          setResult(r);
-          go('results');
-        }}
-      />
-    );
-  else if (top.name === 'results' && result)
-    screen = <ResultsScreen result={result} location={profile.location} nearby={nearbyWithRetry} openPlace={openPlace} go={go} goBack={goBack} />;
-  else if (top.name === 'browse') screen = <BrowseScreen location={profile.location} nearby={nearbyWithRetry} openPlace={openPlace} goBack={goBack} />;
-  else if (top.name === 'place') screen = <PlaceScreen placeId={top.placeId} location={profile.location} nearby={nearbyWithRetry} go={go} goBack={goBack} />;
-  else if (top.name === 'safety') screen = <SafetyScreen location={profile.location} goBack={goBack} />;
-  else screen = <HomeScreen go={go} profile={profile} editProfile={() => go('welcome')} />;
+  } else {
+    showTabs = true;
+    if (top.name === 'checklist')
+      screen = (
+        <ChecklistScreen
+          answers={answers}
+          setAnswers={updateAnswers}
+          goBack={backIfAny}
+          onResults={(r) => {
+            if (nearby.status === 'unavailable' || nearby.status === 'unavailable_online') setNearbyTry((n) => n + 1);
+            success();
+            setResult(r);
+            go('results');
+          }}
+        />
+      );
+    else if (top.name === 'results' && result)
+      screen = <ResultsScreen result={result} location={profile.location} nearby={nearbyWithRetry} openPlace={openPlace} go={go} goBack={goBack} />;
+    else if (top.name === 'browse')
+      screen = <BrowseScreen location={profile.location} nearby={nearbyWithRetry} openPlace={openPlace} goBack={backIfAny} />;
+    else if (top.name === 'place')
+      screen = <PlaceScreen placeId={top.placeId} location={profile.location} nearby={nearbyWithRetry} go={go} goBack={goBack} />;
+    else if (top.name === 'safety') screen = <SafetyScreen location={profile.location} goBack={backIfAny} />;
+    else screen = <HomeScreen go={go} profile={profile} nearby={nearbyWithRetry} editProfile={() => setEditingProfile(true)} />;
+  }
+
+  // A new key each time the screen changes, so it slides or fades in.
+  const screenKey = `${phase}|${editingProfile}|${tab}|${stack.length}|${top.name}|${top.placeId || ''}`;
 
   const app = (
-    <SafeAreaView style={{ flex: 1, backgroundColor: C.bg }}>
-      <StatusBar style="dark" />
-      {screen}
+    <SafeAreaView style={{ flex: 1, backgroundColor: phase === 'cover' ? C.brand : C.bg }} edges={['top', 'left', 'right']}>
+      <StatusBar style={phase === 'cover' ? 'light' : 'dark'} />
+      <View style={{ flex: 1 }}>
+        <ScreenTransition key={screenKey} direction={direction.current}>
+          {screen}
+        </ScreenTransition>
+      </View>
+      {showTabs ? <TabBar tabs={TABS} active={tab} onSelect={selectTab} /> : <BottomInset color={phase === 'cover' ? C.brand : C.bg} />}
     </SafeAreaView>
   );
 
   return (
     <SafeAreaProvider>{Platform.OS === 'web' ? <PhoneFrame>{app}</PhoneFrame> : app}</SafeAreaProvider>
   );
+}
+
+// Fills the phone's bottom edge when there's no tab bar.
+function BottomInset({ color }) {
+  return <SafeAreaView edges={['bottom']} style={{ backgroundColor: color }} />;
 }
 
 // Web only: show the app inside a phone-sized frame (400px wide, full window

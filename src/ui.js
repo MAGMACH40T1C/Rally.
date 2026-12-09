@@ -1,5 +1,8 @@
 // Shared colors and small building blocks for every Rally. screen.
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { tap } from './feel';
 
 export const C = {
   bg: '#FFF8F0',
@@ -15,30 +18,88 @@ export const C = {
   line: '#E8E2D9',
 };
 
-export function Button({ title, onPress, disabled, kind = 'primary', style }) {
+// Shrinks a little while pressed, like buttons in real apps.
+export function usePressScale() {
+  const scale = useRef(new Animated.Value(1)).current;
+  const to = (v) => Animated.spring(scale, { toValue: v, speed: 40, bounciness: 6, useNativeDriver: false }).start();
+  return { scale, onPressIn: () => to(0.96), onPressOut: () => to(1) };
+}
+
+export function Button({ title, onPress, disabled, kind = 'primary', style, loading }) {
   const bg = kind === 'primary' ? C.brand : kind === 'accent' ? C.accent : C.card;
   const color = kind === 'ghost' ? C.brand : '#fff';
+  const press = usePressScale();
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [
-        s.btn,
-        { backgroundColor: bg, opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
-        kind === 'ghost' && { borderWidth: 2, borderColor: C.brand },
-        style,
-      ]}
-    >
-      <Text style={[s.btnText, { color }]}>{title}</Text>
-    </Pressable>
+    <Animated.View style={[{ transform: [{ scale: press.scale }] }, style]}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          tap();
+          onPress && onPress();
+        }}
+        onPressIn={press.onPressIn}
+        onPressOut={press.onPressOut}
+        disabled={disabled}
+        style={[
+          s.btn,
+          s.lift,
+          { backgroundColor: bg, opacity: disabled && !loading ? 0.5 : 1, flexDirection: 'row', justifyContent: 'center' },
+          kind === 'ghost' && { borderWidth: 2, borderColor: C.brand, shadowOpacity: 0, elevation: 0 },
+        ]}
+      >
+        {loading ? <ActivityIndicator color={color} style={{ marginRight: 10 }} /> : null}
+        <Text style={[s.btnText, { color }]}>{title}</Text>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+export function Spinner({ label }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
+      <ActivityIndicator color={C.brand} />
+      {label ? <Text style={[s.body, { fontSize: 14, marginLeft: 10, flex: 1 }]}>{label}</Text> : null}
+    </View>
+  );
+}
+
+// The bottom tab bar.
+export function TabBar({ tabs, active, onSelect }) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={[s.tabBar, { paddingBottom: Math.max(insets.bottom, 8) }]} accessibilityRole="tablist">
+      {tabs.map((t) => {
+        const on = t.id === active;
+        return (
+          <Pressable
+            key={t.id}
+            onPress={() => {
+              tap();
+              onSelect(t.id);
+            }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={t.label}
+            style={s.tab}
+          >
+            <View style={[s.tabIcon, on && { backgroundColor: C.brandSoft }]}>
+              <Text style={{ fontSize: 20, opacity: on ? 1 : 0.55 }}>{t.icon}</Text>
+            </View>
+            <Text style={[s.tabLabel, { color: on ? C.brand : C.soft, fontWeight: on ? '800' : '600' }]}>{t.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
 export function Chip({ label, selected, onPress }) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        tap();
+        onPress && onPress();
+      }}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
       style={[s.chip, selected && { backgroundColor: C.brand, borderColor: C.brand }]}
@@ -52,7 +113,14 @@ export function Header({ title, onBack }) {
   return (
     <View style={s.header}>
       {onBack ? (
-        <Pressable onPress={onBack} hitSlop={12} accessibilityRole="button">
+        <Pressable
+          onPress={() => {
+            tap();
+            onBack();
+          }}
+          hitSlop={12}
+          accessibilityRole="button"
+        >
           <Text style={s.back}>‹ Back</Text>
         </Pressable>
       ) : null}
@@ -88,7 +156,23 @@ export const s = StyleSheet.create({
     marginBottom: 12,
     borderWidth: 1,
     borderColor: C.line,
+    shadowColor: '#1F2340',
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
+  lift: { shadowColor: '#1F2340', shadowOpacity: 0.12, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  tabBar: {
+    flexDirection: 'row',
+    backgroundColor: '#FFFFFF',
+    borderTopWidth: 1,
+    borderTopColor: '#EDE7DE',
+    paddingTop: 6,
+  },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 2 },
+  tabIcon: { width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  tabLabel: { fontSize: 12, marginTop: 2 },
   btn: { paddingVertical: 16, paddingHorizontal: 20, borderRadius: 16, alignItems: 'center', marginTop: 12 },
   btnText: { fontSize: 17, fontWeight: '800' },
   chip: {

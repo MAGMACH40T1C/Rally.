@@ -66,6 +66,13 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 - Safety: the checker only visits normal public http(s) websites (never local or private network addresses), only reads links, and only trusts volunteer links on the place's own website or a known volunteer service.
 - Map data © OpenStreetMap contributors (shown in the app).
 
+## App look and feel (added)
+- Bottom tab bar: Home, Match, Places, Safety. Each tab remembers its own screens; tapping the tab you're on goes back to its first screen. Buttons like "Start matching" open that tab's first screen.
+- Home: greeting, "Start matching" card, and "Near you" (real nearby places, confirmed volunteer pages first).
+- App icon (white "R." with an orange dot on purple), Android adaptive icon, splash screen and favicon in `assets/`.
+- Smooth screen changes (slide forward/back, fade between tabs), buttons that shrink a little when pressed, a gentle vibration on phones (`expo-haptics`, in `src/feel.js`), and spinners while loading.
+- Android back button: back within the tab, then back to Home.
+
 ## What's next
 - Test with real students and fix anything confusing.
 - Put the web version online with Vercel (steps above).
