@@ -15,6 +15,11 @@ import PlaceScreen from './src/screens/PlaceScreen';
 import SafetyScreen from './src/screens/SafetyScreen';
 import CoverScreen from './src/screens/CoverScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
+import RealPlaceScreen from './src/screens/RealPlaceScreen';
+import SavedScreen from './src/screens/SavedScreen';
+import { loadMine, placeKey, saveEvents, saveFavorites, saveHidden } from './src/mine';
+import { getSummaries } from './src/community';
+import { cancelReminders, scheduleReminders } from './src/reminders';
 import { EMPTY_PROFILE } from './src/data/profile';
 import { fetchNearby } from './src/nearby';
 
@@ -28,6 +33,7 @@ const TABS = [
   { id: 'home', label: 'Home', icon: '🏠', root: 'home' },
   { id: 'match', label: 'Match', icon: '✨', root: 'checklist' },
   { id: 'places', label: 'Places', icon: '📍', root: 'browse' },
+  { id: 'saved', label: 'Saved', icon: '♥', root: 'saved' },
   { id: 'safety', label: 'Safety', icon: '🛡️', root: 'safety' },
 ];
 const TAB_FOR_ROOT = Object.fromEntries(TABS.map((t) => [t.root, t.id]));
@@ -47,6 +53,67 @@ export default function App() {
   const [answers, setAnswers] = useState(EMPTY_ANSWERS);
   const [result, setResult] = useState(null);
 
+  // Saved on this device only: favorites, volunteer days, places I reported.
+  const [favorites, setFavorites] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [hidden, setHidden] = useState([]);
+  const [summaries, setSummaries] = useState({});
+  const [ageFilter, setAgeFilter] = useState(null);
+
+  useEffect(() => {
+    loadMine().then((m) => {
+      setFavorites(m.favorites);
+      setEvents(m.events);
+      setHidden(m.hidden);
+    });
+  }, []);
+
+  // Ratings + "reported" flags for the real places on screen.
+  useEffect(() => {
+    if (nearby.status !== 'ok') return;
+    const keys = [
+      ...Object.values(nearby.byType).flat().map(placeKey),
+      ...favorites.map((f) => f.key),
+    ];
+    getSummaries(keys).then((r) => r.ok && setSummaries((old) => ({ ...old, ...r.summaries })));
+  }, [nearby, favorites.length]);
+
+  // Places reported by me, or by 2+ people, are hidden.
+  const isHidden = (key) => hidden.includes(key) || Boolean(summaries[key] && (summaries[key].hidden || summaries[key].reportedByMe));
+  const nearbyView =
+    nearby.status === 'ok'
+      ? { ...nearbyWithRetryBase(), byType: Object.fromEntries(Object.entries(nearby.byType).map(([t, l]) => [t, l.filter((p) => !isHidden(placeKey(p)))])) }
+      : nearbyWithRetryBase();
+  function nearbyWithRetryBase() {
+    return { ...nearby, retry: () => setNearbyTry((n) => n + 1) };
+  }
+  const savedKeys = new Set(favorites.map((f) => f.key));
+
+  function toggleFavorite(place) {
+    const next = savedKeys.has(place.key) ? favorites.filter((f) => f.key !== place.key) : [place, ...favorites];
+    setFavorites(next);
+    saveFavorites(next);
+  }
+  async function addEvent(event) {
+    const reminderIds = await scheduleReminders(event);
+    const next = [...events, { ...event, reminderIds }];
+    setEvents(next);
+    saveEvents(next);
+  }
+  function removeEvent(id) {
+    const e = events.find((x) => x.id === id);
+    if (e) cancelReminders(e.reminderIds);
+    const next = events.filter((x) => x.id !== id);
+    setEvents(next);
+    saveEvents(next);
+  }
+  function hidePlace(key) {
+    const next = hidden.includes(key) ? hidden : [...hidden, key];
+    setHidden(next);
+    saveHidden(next);
+    if (savedKeys.has(key)) toggleFavorite({ key });
+  }
+
   // Real places near the student's ZIP or city (not saved; asked again each time).
   useEffect(() => {
     if (!profile.location) return;
@@ -58,12 +125,15 @@ export default function App() {
     };
   }, [profile.location?.label, nearbyTry]);
 
-  // Lets the "Try again" button search again after a temporary problem.
-  const nearbyWithRetry = { ...nearby, retry: () => setNearbyTry((n) => n + 1) };
 
   useEffect(() => {
     AsyncStorage.getItem(SAVE_KEY)
-      .then((t) => t && setAnswers({ ...EMPTY_ANSWERS, ...JSON.parse(t) }))
+      .then((t) => {
+        if (!t) return;
+        const a = { ...EMPTY_ANSWERS, ...JSON.parse(t) };
+        setAnswers(a);
+        if (a.ageGroup) setAgeFilter(a.ageGroup); // Places starts filtered to your age
+      })
       .catch(() => {});
     AsyncStorage.getItem(PROFILE_KEY)
       .then((t) => t && setProfile({ ...EMPTY_PROFILE, ...JSON.parse(t) }))
@@ -136,6 +206,7 @@ export default function App() {
   }, [phase, editingProfile, stack.length, tab]);
 
   const openPlace = (id) => go('place', { placeId: id });
+  const openRealPlace = (place) => go('real-place', { place });
   const backIfAny = stack.length > 1 ? goBack : undefined;
 
   let screen;
@@ -163,6 +234,7 @@ export default function App() {
           setAnswers={updateAnswers}
           goBack={backIfAny}
           onResults={(r) => {
+            if (answers.ageGroup) setAgeFilter(answers.ageGroup);
             if (nearby.status === 'unavailable' || nearby.status === 'unavailable_online') setNearbyTry((n) => n + 1);
             success();
             setResult(r);
@@ -171,17 +243,68 @@ export default function App() {
         />
       );
     else if (top.name === 'results' && result)
-      screen = <ResultsScreen result={result} location={profile.location} nearby={nearbyWithRetry} openPlace={openPlace} go={go} goBack={goBack} />;
+      screen = <ResultsScreen result={result} location={profile.location} nearby={nearbyView} openPlace={openPlace} go={go} goBack={goBack} />;
     else if (top.name === 'browse')
-      screen = <BrowseScreen location={profile.location} nearby={nearbyWithRetry} openPlace={openPlace} goBack={backIfAny} />;
+      screen = (
+        <BrowseScreen
+          location={profile.location}
+          nearby={nearbyView}
+          openPlace={openPlace}
+          goBack={backIfAny}
+          ageFilter={ageFilter}
+          setAgeFilter={setAgeFilter}
+        />
+      );
     else if (top.name === 'place')
-      screen = <PlaceScreen placeId={top.placeId} location={profile.location} nearby={nearbyWithRetry} go={go} goBack={goBack} />;
+      screen = (
+        <PlaceScreen
+          placeId={top.placeId}
+          location={profile.location}
+          nearby={nearbyView}
+          go={go}
+          goBack={goBack}
+          openRealPlace={openRealPlace}
+          summaries={summaries}
+          savedKeys={savedKeys}
+        />
+      );
+    else if (top.name === 'real-place')
+      screen = (
+        <RealPlaceScreen
+          place={top.place}
+          summary={summaries[top.place.key]}
+          isFavorite={savedKeys.has(top.place.key)}
+          onToggleFavorite={toggleFavorite}
+          onAddEvent={addEvent}
+          onReported={hidePlace}
+          goBack={goBack}
+        />
+      );
+    else if (top.name === 'saved')
+      screen = (
+        <SavedScreen
+          favorites={favorites.filter((f) => !isHidden(f.key))}
+          events={events}
+          openRealPlace={openRealPlace}
+          onRemoveFavorite={toggleFavorite}
+          onRemoveEvent={removeEvent}
+        />
+      );
     else if (top.name === 'safety') screen = <SafetyScreen location={profile.location} goBack={backIfAny} />;
-    else screen = <HomeScreen go={go} profile={profile} nearby={nearbyWithRetry} editProfile={() => setEditingProfile(true)} />;
+    else
+      screen = (
+        <HomeScreen
+          go={go}
+          profile={profile}
+          nearby={nearbyView}
+          events={events}
+          editProfile={() => setEditingProfile(true)}
+        />
+      );
   }
 
   // A new key each time the screen changes, so it slides or fades in.
-  const screenKey = `${phase}|${editingProfile}|${tab}|${stack.length}|${top.name}|${top.placeId || ''}`;
+  const screenKey = `${phase}|${editingProfile}|${tab}|${stack.length}|${top.name}|${top.placeId || ''}|${top.place?.key || ''}`;
 
   const app = (
     <SafeAreaView style={{ flex: 1, backgroundColor: phase === 'cover' ? C.brand : C.bg }} edges={['top', 'left', 'right']}>

@@ -4,7 +4,7 @@ import { getPlace } from '../data/places';
 import { nearText } from '../data/profile';
 import RealPlaces from '../RealPlaces';
 
-export default function PlaceScreen({ placeId, location, nearby, go, goBack }) {
+export default function PlaceScreen({ placeId, location, nearby, go, goBack, openRealPlace, summaries, savedKeys }) {
   const p = getPlace(placeId);
   if (!p) return null;
   return (
@@ -29,7 +29,7 @@ export default function PlaceScreen({ placeId, location, nearby, go, goBack }) {
 
         <Text style={s.h2}>📍 Real places {nearText(location)}</Text>
         <View style={s.card}>
-          <RealPlaces nearby={nearby} type={p.id} full />
+          <RealPlaces nearby={nearby} type={p.id} full onOpen={openRealPlace} summaries={summaries} savedKeys={savedKeys} />
         </View>
 
         <View style={[s.card, { backgroundColor: C.accentSoft, borderColor: C.accentSoft, marginTop: 18 }]}>

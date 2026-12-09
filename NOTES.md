@@ -73,19 +73,29 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 - Smooth screen changes (slide forward/back, fade between tabs), buttons that shrink a little when pressed, a gentle vibration on phones (`expo-haptics`, in `src/feel.js`), and spinners while loading.
 - Android back button: back within the tab, then back to Home.
 
+## Community features (added)
+- **Age filter (Places tab):** chips for All ages / 11–12 / 13–14 / 15–17. Shows only kinds of places whose minimum age (with a trusted adult) fits. Starts on the age from your checklist.
+- **Real place screen:** tap any real place to Save, Share, Add day (reminders), Report, and see or write reviews.
+- **Save (♥):** saved on this device only. Saved tab lists saved places and volunteer days.
+- **Share:** shares only the place's name, address and its own link (never your nickname or location). Phones use the share sheet; on a computer it copies the message.
+- **Reminders:** "Add day" for a volunteer day you signed up for. Phones get notifications the day before (6 PM) and 1 hour before (local notifications work in Expo Go). Everywhere: "Add to Google Calendar"; on the web also an .ics file for Apple/Outlook with 2 reminders. Home shows your next volunteer day.
+- **Report:** reasons + optional note (no phone numbers, emails, links or addresses). The place is hidden for you right away, and for everyone once 2 different people report it. Read reports with `npm run reports`.
+- **Ratings & comments (shared):** 1–5 stars + optional comment (200 letters). Shown as "A Rally. volunteer" — never a name. One review per person per place. Every comment is checked first: rules block personal info and rude words, then OpenAI's free moderation check (via getKey()). If the check can't run, nothing is posted. Anyone can report a comment, and it's hidden right away. Each device can post 15 things per hour.
+
+### Turning on reviews and reports for the live site (one time)
+Shared reviews and reports need a database. On your computer they're saved in `community-data.json` (not uploaded to GitHub).
+1. Vercel → your Rally project → **Storage** → **Create Database** → **Upstash** → **Redis** (free plan) → Create.
+2. Connect it to the Rally project (all environments). Vercel adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` by itself.
+3. Deployments → … → **Redeploy**.
+Until then, the live site says "Reviews and reports aren't switched on yet". Save, share, reminders and the age filter work without it.
+
 ## What's next
 - Test with real students and fix anything confusing.
 - Put the web version online with Vercel (steps above).
 - Pick features from "Maybe Later".
 
 ## Maybe Later
-- The user can filter volunteer opportunities by age requirements.
 - The user can view the location of volunteer sites on a map.
 - The user can check the schedule and availability of each opportunity.
-- The user can save their favorite volunteer opportunities for later.
-- The user can share volunteer opportunities with friends via a link.
-- The user can report any unsafe or suspicious volunteer listings.
-- The user can receive reminders about upcoming volunteer events they signed up for.
-- The user can see ratings and reviews for each volunteer organization.
 - The user can search for volunteer opportunities by date or timeframe.
 - The user can easily reset their preferences for finding new opportunities.

@@ -12,6 +12,7 @@ const path = require('path');
 const { answerWithKey, readModel } = require('../ai/rallyAI');
 const { findNearby } = require('../lib/nearby');
 const { checkVolunteerPages } = require('../lib/volunteer');
+const community = require('../lib/community');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = 3001;
@@ -76,6 +77,18 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return send(res, 204, {});
   if (req.method === 'GET' && req.url === '/health') {
     return send(res, 200, { ok: true, keyLoaded: loadKeygenSettings(), model: readModel() });
+  }
+  if (req.method === 'POST' && (req.url === '/community' || req.url === '/api/community')) {
+    try {
+      loadKeygenSettings(); // the comment safety check uses getKey()
+      const answer = await community.handle(JSON.parse(await readBody(req)));
+      if (answer.fix) report(`Key service problem: ${answer.message} | fix: ${answer.fix}`);
+      const { fix, ...forScreen } = answer;
+      return send(res, 200, forScreen);
+    } catch (e) {
+      report(`Community problem: ${e.message}`);
+      return send(res, 502, { status: 'unavailable' });
+    }
   }
   if (req.method === 'POST' && (req.url === '/volunteer-check' || req.url === '/api/volunteer-check')) {
     try {

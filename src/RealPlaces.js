@@ -2,6 +2,8 @@
 // name, address, distance, and a sign-up or website link when one is listed.
 import { Linking, Pressable, Text, View } from 'react-native';
 import { C, Spinner, s } from './ui';
+import { tap } from './feel';
+import { placeKey, slimPlace } from './mine';
 import { NEARBY_MESSAGES } from './nearby';
 
 // Charity runs and school clubs aren't fixed places, so they get advice instead.
@@ -34,10 +36,27 @@ function LinkButton({ title, url, strong }) {
   );
 }
 
-function Place({ p, first }) {
+function Place({ p, first, type, onOpen, summary, saved }) {
   return (
-    <View style={{ paddingVertical: 10, borderTopWidth: first ? 0 : 1, borderTopColor: C.line }}>
-      <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{p.name}</Text>
+    <Pressable
+      onPress={() => {
+        tap();
+        onOpen && onOpen(slimPlace(p, type));
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={`Open ${p.name}`}
+      style={{ paddingVertical: 10, borderTopWidth: first ? 0 : 1, borderTopColor: C.line }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink, flex: 1 }}>{p.name}</Text>
+        {saved ? <Text style={{ color: C.brand, fontSize: 16, marginLeft: 6 }}>♥</Text> : null}
+        <Text style={{ fontSize: 20, color: C.soft, marginLeft: 6 }}>›</Text>
+      </View>
+      {summary && summary.count ? (
+        <Text style={{ fontSize: 13, color: '#B7791F', fontWeight: '800', marginTop: 2 }}>
+          ★ {summary.rating} · {summary.count} review{summary.count > 1 ? 's' : ''}
+        </Text>
+      ) : null}
       <Text style={[s.body, { fontSize: 14, marginTop: 2 }]}>
         {p.address || 'Address not listed — look it up with a trusted adult'} · {p.miles} mi away
       </Text>
@@ -52,7 +71,7 @@ function Place({ p, first }) {
         {p.volunteerUrl ? <LinkButton title="Volunteer sign-up page" url={p.volunteerUrl} strong /> : null}
         {!p.volunteerUrl && p.website ? <LinkButton title="Website" url={p.website} /> : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 
@@ -86,7 +105,7 @@ export function NearbyStatus({ nearby, boxed }) {
 }
 
 // full: the place page (all results + safety note). Otherwise: just the closest one.
-export default function RealPlaces({ nearby, type, full }) {
+export default function RealPlaces({ nearby, type, full, onOpen, summaries, savedKeys }) {
   if (NO_SEARCH[type]) return full ? <Text style={[s.body, { color: C.ink }]}>{NO_SEARCH[type]}</Text> : null;
   if (!nearby || nearby.status === 'none') return null;
   if (nearby.status !== 'ok') return full ? <NearbyStatus nearby={nearby} /> : null;
@@ -111,10 +130,18 @@ export default function RealPlaces({ nearby, type, full }) {
   return (
     <View>
       {list.map((p, i) => (
-        <Place key={p.name} p={p} first={i === 0} />
+        <Place
+          key={p.name}
+          p={p}
+          first={i === 0}
+          type={type}
+          onOpen={onOpen}
+          summary={summaries && summaries[placeKey(p)]}
+          saved={savedKeys && savedKeys.has(placeKey(p))}
+        />
       ))}
       <Text style={[s.body, { fontSize: 12, marginTop: 8 }]}>
-        Real places from the map ({nearby.source}). “✅” means Rally. found a volunteer page on the place’s own website.
+        Tap a place to save, share, rate, report it, or get reminders. Real places from the map ({nearby.source}). “✅” means Rally. found a volunteer page on the place’s own website.
         Age rules and openings change, so always check the page with a trusted adult before you go.
       </Text>
     </View>

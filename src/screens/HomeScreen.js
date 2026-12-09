@@ -3,6 +3,7 @@ import { Button, C, Spinner, s, usePressScale } from '../ui';
 import { tap } from '../feel';
 import { nearText } from '../data/profile';
 import { getPlace } from '../data/places';
+import { formatWhen, upcoming } from '../reminders';
 
 // A few real nearby places, confirmed volunteer pages first.
 function topNearby(nearby) {
@@ -44,8 +45,9 @@ function NearbyCard({ type, p, onPress }) {
   );
 }
 
-export default function HomeScreen({ go, profile, nearby, editProfile }) {
+export default function HomeScreen({ go, profile, nearby, events, editProfile }) {
   const picks = topNearby(nearby);
+  const next = upcoming(events)[0];
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
@@ -66,6 +68,21 @@ export default function HomeScreen({ go, profile, nearby, editProfile }) {
           </Pressable>
         </View>
       </View>
+
+      {next ? (
+        <Pressable
+          onPress={() => {
+            tap();
+            go('saved');
+          }}
+          accessibilityRole="button"
+          style={[s.card, { backgroundColor: C.greenSoft, borderColor: C.greenSoft, marginTop: 18, marginBottom: 0 }]}
+        >
+          <Text style={{ fontWeight: '900', color: C.green }}>🗓️ Next volunteer day</Text>
+          <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink, marginTop: 2 }}>{next.name}</Text>
+          <Text style={[s.body, { fontSize: 14 }]}>{formatWhen(next.start)}</Text>
+        </Pressable>
+      ) : null}
 
       <View style={[s.card, s.lift, { backgroundColor: C.brand, borderColor: C.brand, marginTop: 22, padding: 20 }]}>
         <Text style={{ color: '#fff', fontSize: 24, fontWeight: '900' }}>Find volunteering you’ll love</Text>
