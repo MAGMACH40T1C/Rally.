@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Badge, C, Chip, Header, ageLine, s } from '../ui';
+import { C, Chip, Header, Icon, IconTile, KIND_ICONS, ageLine, s } from '../ui';
 import { PLACES } from '../data/places';
 import { AGE_GROUPS } from '../data/checklist';
 import { nearText } from '../data/profile';
@@ -13,7 +13,7 @@ export default function BrowseScreen({ location, nearby, openPlace, goBack, ageF
     <View style={s.screen}>
       <Header title={`Trusted places ${nearText(location)}`} onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
-        <Text style={{ fontWeight: '800', color: C.soft, marginBottom: 8 }}>Filter by age</Text>
+        <Text style={[s.section, { marginBottom: 10 }]}>Filter by age</Text>
         <View style={s.chips}>
           <Chip label="All ages" selected={!group} onPress={() => setAgeFilter(null)} />
           {AGE_GROUPS.map((g) => (
@@ -28,11 +28,14 @@ export default function BrowseScreen({ location, nearby, openPlace, goBack, ageF
         <NearbyStatus nearby={nearby} boxed />
         {shown.map((p) => (
           <Pressable key={p.id} onPress={() => openPlace(p.id)} style={s.card} accessibilityRole="button">
-            <Badge text="✅ TRUSTED" color={C.green} bg={C.greenSoft} />
-            <Text style={{ fontSize: 18, fontWeight: '800', color: C.ink }}>
-              {p.emoji} {p.name}
-            </Text>
-            <Text style={[s.body, { marginTop: 4, fontSize: 14 }]}>{ageLine(p)}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <IconTile name={KIND_ICONS[p.id]} />
+              <View style={{ flex: 1, marginLeft: 12 }}>
+                <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>{p.name}</Text>
+                <Text style={[s.body, { fontSize: 13, marginTop: 1 }]}>{ageLine(p)}</Text>
+              </View>
+              <Icon name="chevron-forward" size={18} color={C.faint} />
+            </View>
             <RealPlaces nearby={nearby} type={p.id} />
           </Pressable>
         ))}

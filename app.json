@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#5B3FD9",
+        "backgroundColor": "#0E6B68",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -21,14 +21,14 @@
       "favicon": "./assets/favicon.png",
       "name": "Rally.",
       "shortName": "Rally.",
-      "themeColor": "#5B3FD9",
-      "backgroundColor": "#FFF8F0"
+      "themeColor": "#0E6B68",
+      "backgroundColor": "#F4F6F8"
     },
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#5B3FD9"
+      "backgroundColor": "#0E6B68"
     },
-    "backgroundColor": "#FFF8F0"
+    "backgroundColor": "#F4F6F8"
   }
 }

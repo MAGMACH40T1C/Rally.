@@ -4,10 +4,11 @@
 import { Platform, Share } from 'react-native';
 
 export function shareMessage(place) {
-  const link = place.volunteerUrl || place.website || '';
+  // Only ever the volunteer sign-up page, never just a homepage.
+  const link = place.volunteerUrl || '';
   const lines = [`Let’s volunteer at ${place.name}!`];
   if (place.address) lines.push(place.address);
-  if (link) lines.push(`${place.volunteerUrl ? 'Volunteer sign-up' : 'Website'}: ${link}`);
+  if (link) lines.push(`Volunteer sign-up: ${link}`);
   if (Platform.OS === 'web' && typeof window !== 'undefined' && !/localhost|127\.0\.0\.1|^192\.168|^10\./.test(window.location.hostname)) {
     lines.push(`Found on Rally.: ${window.location.origin}`);
   } else {

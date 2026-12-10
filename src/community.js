@@ -28,9 +28,9 @@ export const ratePlace = (key, rating) => call('rate', { key, rating });
 export const reportPlace = (key, name, reason, note) => call('report', { key, name, reason, note });
 
 export const REPORT_REASONS = [
-  { id: 'unsafe', label: '⚠️ It feels unsafe' },
-  { id: 'not-real', label: '❓ It’s not a real place' },
-  { id: 'personal-info', label: '🔒 It asks for personal info or money' },
-  { id: 'wrong-info', label: '📍 Wrong address or link' },
-  { id: 'other', label: '💬 Something else' },
+  { id: 'unsafe', label: 'It feels unsafe', icon: 'warning-outline' },
+  { id: 'not-real', label: 'It’s not a real place', icon: 'help-circle-outline' },
+  { id: 'personal-info', label: 'It asks for personal info or money', icon: 'lock-closed-outline' },
+  { id: 'wrong-info', label: 'Wrong address or link', icon: 'location-outline' },
+  { id: 'other', label: 'Something else', icon: 'chatbubble-outline' },
 ];

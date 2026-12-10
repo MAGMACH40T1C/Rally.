@@ -7,19 +7,19 @@ export const AGE_GROUPS = [
 ];
 
 export const INTERESTS = [
-  { id: 'animals', label: '🐾 Animals' },
-  { id: 'outdoors', label: '🌳 Being outside' },
-  { id: 'environment', label: '♻️ Helping the planet' },
-  { id: 'kids', label: '🧒 Helping younger kids' },
-  { id: 'seniors', label: '👵 Older adults' },
-  { id: 'food', label: '🥫 Food & hunger' },
-  { id: 'reading', label: '📚 Books & reading' },
-  { id: 'arts', label: '🎨 Art & crafts' },
-  { id: 'music', label: '🎵 Music' },
-  { id: 'sports', label: '🏀 Sports & moving' },
-  { id: 'tech', label: '💻 Tech' },
-  { id: 'building', label: '🔨 Building things' },
-  { id: 'health', label: '🏥 Health' },
+  { id: 'animals', label: 'Animals' },
+  { id: 'outdoors', label: 'Being outside' },
+  { id: 'environment', label: 'Helping the planet' },
+  { id: 'kids', label: 'Helping younger kids' },
+  { id: 'seniors', label: 'Older adults' },
+  { id: 'food', label: 'Food & hunger' },
+  { id: 'reading', label: 'Books & reading' },
+  { id: 'arts', label: 'Art & crafts' },
+  { id: 'music', label: 'Music' },
+  { id: 'sports', label: 'Sports & moving' },
+  { id: 'tech', label: 'Tech' },
+  { id: 'building', label: 'Building things' },
+  { id: 'health', label: 'Health' },
 ];
 
 export const SETTINGS = [

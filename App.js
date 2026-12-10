@@ -30,11 +30,11 @@ const PROFILE_KEY = 'rally.profile.v1';
 
 // The bottom tabs. Each tab keeps its own history of screens.
 const TABS = [
-  { id: 'home', label: 'Home', icon: '🏠', root: 'home' },
-  { id: 'match', label: 'Match', icon: '✨', root: 'checklist' },
-  { id: 'places', label: 'Places', icon: '📍', root: 'browse' },
-  { id: 'saved', label: 'Saved', icon: '♥', root: 'saved' },
-  { id: 'safety', label: 'Safety', icon: '🛡️', root: 'safety' },
+  { id: 'home', label: 'Home', icon: 'home', root: 'home' },
+  { id: 'match', label: 'Match', icon: 'sparkles', root: 'checklist' },
+  { id: 'places', label: 'Places', icon: 'location', root: 'browse' },
+  { id: 'saved', label: 'Saved', icon: 'heart', root: 'saved' },
+  { id: 'safety', label: 'Safety', icon: 'shield-checkmark', root: 'safety' },
 ];
 const TAB_FOR_ROOT = Object.fromEntries(TABS.map((t) => [t.root, t.id]));
 const FRESH_STACKS = Object.fromEntries(TABS.map((t) => [t.id, [{ name: t.root }]]));
@@ -350,7 +350,7 @@ function BottomInset({ color }) {
 // height, centered on a plain background). Expo Go never uses this.
 function PhoneFrame({ children }) {
   return (
-    <View style={{ flex: 1, height: '100%', backgroundColor: '#E7E3EE', alignItems: 'center' }}>
+    <View style={{ flex: 1, height: '100%', backgroundColor: '#E6EAEF', alignItems: 'center' }}>
       <View
         style={{
           flex: 1,
@@ -359,7 +359,7 @@ function PhoneFrame({ children }) {
           height: '100%',
           overflow: 'hidden',
           backgroundColor: C.bg,
-          boxShadow: '0 0 40px rgba(31, 35, 64, 0.18)',
+          boxShadow: '0 0 40px rgba(15, 27, 45, 0.14)',
         }}
       >
         {children}

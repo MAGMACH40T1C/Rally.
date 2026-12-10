@@ -1,5 +1,5 @@
 import { Animated, Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, C, Spinner, s, usePressScale } from '../ui';
+import { Button, C, Icon, IconText, IconTile, KIND_ICONS, SectionTitle, Spinner, s, usePressScale } from '../ui';
 import { tap } from '../feel';
 import { nearText } from '../data/profile';
 import { getPlace } from '../data/places';
@@ -27,19 +27,17 @@ function NearbyCard({ type, p, onPress }) {
         accessibilityRole="button"
         style={[s.card, { flexDirection: 'row', alignItems: 'center', marginBottom: 10 }]}
       >
-        <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: C.brandSoft, alignItems: 'center', justifyContent: 'center', marginRight: 12 }}>
-          <Text style={{ fontSize: 24 }}>{kind?.emoji}</Text>
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }} numberOfLines={1}>
+        <IconTile name={KIND_ICONS[type]} />
+        <View style={{ flex: 1, marginLeft: 12 }}>
+          <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }} numberOfLines={1}>
             {p.name}
           </Text>
-          <Text style={[s.body, { fontSize: 13 }]} numberOfLines={1}>
-            {p.confirmed ? '✅ Volunteer page · ' : ''}
-            {p.miles} mi away
+          <Text style={[s.body, { fontSize: 13, marginTop: 1 }]} numberOfLines={1}>
+            {kind?.name} · {p.miles} mi
           </Text>
+          {p.confirmed ? <IconText icon="checkmark-circle" text="Volunteer sign-up page" color={C.green} size={12} bold style={{ marginTop: 3 }} /> : null}
         </View>
-        <Text style={{ fontSize: 22, color: C.soft }}>›</Text>
+        <Icon name="chevron-forward" size={18} color={C.faint} />
       </Pressable>
     </Animated.View>
   );
@@ -53,7 +51,7 @@ export default function HomeScreen({ go, profile, nearby, events, editProfile })
       <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
         <Image source={require('../../assets/icon.png')} style={{ width: 40, height: 40, borderRadius: 11, marginRight: 12 }} />
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 22, fontWeight: '900', color: C.ink }}>Hi, {profile.nickname}!</Text>
+          <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.3 }}>Hi, {profile.nickname}</Text>
           <Pressable
             onPress={() => {
               tap();
@@ -62,9 +60,12 @@ export default function HomeScreen({ go, profile, nearby, events, editProfile })
             accessibilityRole="button"
             hitSlop={8}
           >
-            <Text style={[s.body, { fontSize: 14 }]}>
-              📍 {nearText(profile.location)} · <Text style={{ color: C.brand, fontWeight: '800' }}>Change</Text>
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Icon name="location-outline" size={14} color={C.soft} style={{ marginRight: 4 }} />
+              <Text style={[s.body, { fontSize: 14 }]}>
+                {nearText(profile.location)} · <Text style={{ color: C.brand, fontWeight: '700' }}>Change</Text>
+              </Text>
+            </View>
           </Pressable>
         </View>
       </View>
@@ -78,37 +79,45 @@ export default function HomeScreen({ go, profile, nearby, events, editProfile })
           accessibilityRole="button"
           style={[s.card, { backgroundColor: C.greenSoft, borderColor: C.greenSoft, marginTop: 18, marginBottom: 0 }]}
         >
-          <Text style={{ fontWeight: '900', color: C.green }}>🗓️ Next volunteer day</Text>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink, marginTop: 2 }}>{next.name}</Text>
+          <IconText icon="calendar" text="Next volunteer day" color={C.green} bold size={13} />
+          <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink, marginTop: 4 }}>{next.name}</Text>
           <Text style={[s.body, { fontSize: 14 }]}>{formatWhen(next.start)}</Text>
         </Pressable>
       ) : null}
 
-      <View style={[s.card, s.lift, { backgroundColor: C.brand, borderColor: C.brand, marginTop: 22, padding: 20 }]}>
-        <Text style={{ color: '#fff', fontSize: 24, fontWeight: '900' }}>Find volunteering you’ll love</Text>
-        <Text style={{ color: '#ECE7FF', fontSize: 15, marginTop: 6, fontWeight: '600' }}>Answer 5 quick questions.</Text>
-        <Button title="✨ Start matching" kind="ghost" onPress={() => go('checklist')} style={{ marginTop: 14 }} />
+      <View style={[s.card, s.lift, { backgroundColor: C.brand, borderColor: C.brand, marginTop: 20, padding: 22 }]}>
+        <Text style={{ color: '#fff', fontSize: 24, fontWeight: '800', letterSpacing: -0.4, lineHeight: 30 }}>
+          Find your crew.{'\n'}Change your community.
+        </Text>
+        <Text style={{ color: 'rgba(255,255,255,0.82)', fontSize: 15, marginTop: 8 }}>
+          Answer 5 quick questions and get volunteer matches picked for you.
+        </Text>
+        <Button title="Start matching" icon="sparkles" kind="light" onPress={() => go('checklist')} style={{ marginTop: 16 }} />
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 18, marginBottom: 10 }}>
-        <Text style={[s.h2, { marginTop: 0, marginBottom: 0 }]}>Near you</Text>
-        <Pressable
-          onPress={() => {
-            tap();
-            go('browse');
-          }}
-          hitSlop={8}
-        >
-          <Text style={{ color: C.brand, fontWeight: '800' }}>See all ›</Text>
-        </Pressable>
-      </View>
+      <SectionTitle
+        right={
+          <Pressable
+            onPress={() => {
+              tap();
+              go('browse');
+            }}
+            hitSlop={8}
+            accessibilityRole="button"
+          >
+            <Text style={{ color: C.brand, fontWeight: '700' }}>See all</Text>
+          </Pressable>
+        }
+      >
+        Near you
+      </SectionTitle>
       {nearby?.status === 'loading' ? <Spinner label="Searching for places nearby..." /> : null}
       {picks.map(({ type, p }) => (
         <NearbyCard key={type} type={type} p={p} onPress={() => go('place', { placeId: type })} />
       ))}
       {nearby?.status && !['loading', 'ok', 'none'].includes(nearby.status) ? (
         <Pressable onPress={() => go('browse')}>
-          <Text style={[s.body, { fontSize: 14 }]}>Nearby places couldn’t load. Open Places to try again.</Text>
+          <IconText icon="cloud-offline-outline" text="Nearby places couldn’t load. Open Places to try again." />
         </Pressable>
       ) : null}
     </ScrollView>

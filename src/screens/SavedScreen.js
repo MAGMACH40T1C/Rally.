@@ -1,8 +1,7 @@
 // Saved tab: favorite places and volunteer days (with reminders).
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { Button, C, Header, s } from '../ui';
+import { C, Header, Icon, IconText, IconTile, KIND_ICONS, SectionTitle, s } from '../ui';
 import { tap } from '../feel';
-import { getPlace } from '../data/places';
 import { formatWhen, googleCalendarUrl, downloadIcs, upcoming } from '../reminders';
 import { Platform } from 'react-native';
 
@@ -10,30 +9,28 @@ export default function SavedScreen({ favorites, events, openRealPlace, onRemove
   const soon = upcoming(events);
   return (
     <View style={s.screen}>
-      <Header title="Saved" />
+      <Header title="Saved" subtitle="Your places and volunteer days, kept on this device." />
       <ScrollView contentContainerStyle={s.pad}>
-        <Text style={[s.h2, { marginTop: 0 }]}>🗓️ My volunteer days</Text>
+        <View style={{ marginTop: -18 }}>
+          <SectionTitle>My volunteer days</SectionTitle>
+        </View>
         {soon.length === 0 ? (
-          <Text style={[s.body, { fontSize: 14 }]}>Signed up somewhere? Open the place and tap “Add day” to get reminders.</Text>
+          <IconText icon="calendar-outline" text="Signed up somewhere? Open the place and tap “Add day” to get reminders." />
         ) : null}
         {soon.map((e) => (
           <View key={e.id} style={s.card}>
-            <Text style={{ fontSize: 16, fontWeight: '900', color: C.ink }}>{e.name}</Text>
-            <Text style={[s.body, { fontSize: 14 }]}>
-              {formatWhen(e.start)} · {e.hours} hour{e.hours > 1 ? 's' : ''}
-            </Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>{e.name}</Text>
+            <IconText icon="time-outline" text={`${formatWhen(e.start)} · ${e.hours} hour${e.hours > 1 ? 's' : ''}`} style={{ marginTop: 4 }} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
-              <SmallLink label="Google Calendar ↗" onPress={() => Linking.openURL(googleCalendarUrl(e)).catch(() => {})} />
+              <SmallLink label="Google Calendar" onPress={() => Linking.openURL(googleCalendarUrl(e)).catch(() => {})} />
               {Platform.OS === 'web' ? <SmallLink label="Apple / Outlook" onPress={() => downloadIcs(e)} /> : null}
               <SmallLink label="Remove" danger onPress={() => onRemoveEvent(e.id)} />
             </View>
           </View>
         ))}
 
-        <Text style={s.h2}>♥ Saved places</Text>
-        {favorites.length === 0 ? (
-          <Text style={[s.body, { fontSize: 14 }]}>Tap ♡ Save on any place to keep it here.</Text>
-        ) : null}
+        <SectionTitle>Saved places</SectionTitle>
+        {favorites.length === 0 ? <IconText icon="heart-outline" text="Tap Save on any place to keep it here." /> : null}
         {favorites.map((p) => (
           <Pressable
             key={p.key}
@@ -44,11 +41,10 @@ export default function SavedScreen({ favorites, events, openRealPlace, onRemove
             style={[s.card, { flexDirection: 'row', alignItems: 'center' }]}
             accessibilityRole="button"
           >
-            <Text style={{ fontSize: 24, marginRight: 12 }}>{getPlace(p.type)?.emoji || '📍'}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{p.name}</Text>
+            <IconTile name={KIND_ICONS[p.type] || 'location-outline'} />
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink }}>{p.name}</Text>
               <Text style={[s.body, { fontSize: 13 }]} numberOfLines={1}>
-                {p.confirmed ? '✅ Volunteer page · ' : ''}
                 {p.address || `${p.miles} mi away`}
               </Text>
             </View>
@@ -61,7 +57,7 @@ export default function SavedScreen({ favorites, events, openRealPlace, onRemove
               accessibilityLabel={`Remove ${p.name} from Saved`}
               hitSlop={10}
             >
-              <Text style={{ fontSize: 22, color: C.brand }}>♥</Text>
+              <Icon name="heart" size={22} color={C.brand} />
             </Pressable>
           </Pressable>
         ))}
@@ -81,7 +77,7 @@ function SmallLink({ label, onPress, danger }) {
       accessibilityRole="button"
       style={{ marginRight: 8, marginTop: 6, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 10, backgroundColor: danger ? C.accentSoft : C.brandSoft }}
     >
-      <Text style={{ fontWeight: '800', fontSize: 13, color: danger ? C.accent : C.brand }}>{label}</Text>
+      <Text style={{ fontWeight: '700', fontSize: 13, color: danger ? C.accent : C.brand }}>{label}</Text>
     </Pressable>
   );
 }

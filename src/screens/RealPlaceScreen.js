@@ -2,7 +2,7 @@
 // and add a volunteer day you signed up for (with reminders).
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, C, Header, s } from '../ui';
+import { Button, C, Header, Icon, IconText, IconTile, KIND_ICONS, s } from '../ui';
 import { tap, success } from '../feel';
 import { getPlace } from '../data/places';
 import { sharePlace } from '../share';
@@ -25,7 +25,7 @@ function Stars({ value, size = 16, onPick }) {
           accessibilityLabel={onPick ? `${n} star${n > 1 ? 's' : ''}` : undefined}
           hitSlop={4}
         >
-          <Text style={{ fontSize: size, color: n <= Math.round(value) ? '#F5A524' : '#D8D2C8', marginRight: 2 }}>★</Text>
+          <Icon name="star" size={size} color={n <= Math.round(value) ? C.star : C.starOff} style={{ marginRight: 3 }} />
         </Pressable>
       ))}
     </View>
@@ -41,10 +41,19 @@ function Action({ icon, label, onPress, active }) {
       }}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={{ flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 14, backgroundColor: active ? C.brand : C.brandSoft, marginHorizontal: 4 }}
+      style={{
+        flex: 1,
+        alignItems: 'center',
+        paddingVertical: 11,
+        borderRadius: 14,
+        backgroundColor: active ? C.brand : C.card,
+        borderWidth: 1,
+        borderColor: active ? C.brand : C.line,
+        marginHorizontal: 4,
+      }}
     >
-      <Text style={{ fontSize: 20 }}>{icon}</Text>
-      <Text style={{ fontSize: 13, fontWeight: '800', color: active ? '#fff' : C.brand, marginTop: 2 }}>{label}</Text>
+      <Icon name={icon} size={20} color={active ? '#fff' : C.brand} />
+      <Text style={{ fontSize: 12, fontWeight: '700', color: active ? '#fff' : C.ink, marginTop: 4 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -60,14 +69,14 @@ function Stepper({ label, value, onMinus, onPlus }) {
       accessibilityLabel={`${t === '−' ? 'Earlier' : 'Later'} ${label}`}
       style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.brandSoft, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Text style={{ fontSize: 22, fontWeight: '900', color: C.brand }}>{t}</Text>
+      <Icon name={t === '−' ? 'remove' : 'add'} size={20} color={C.brand} />
     </Pressable>
   );
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
-      <Text style={{ width: 64, fontWeight: '800', color: C.soft }}>{label}</Text>
+      <Text style={{ width: 64, fontWeight: '600', color: C.soft }}>{label}</Text>
       {b('−', onMinus)}
-      <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '800', color: C.ink }}>{value}</Text>
+      <Text style={{ flex: 1, textAlign: 'center', fontSize: 16, fontWeight: '700', color: C.ink }}>{value}</Text>
       {b('+', onPlus)}
     </View>
   );
@@ -100,7 +109,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
 
   async function share() {
     const r = await sharePlace(place);
-    if (r === 'copied') flash('🔗 Copied! Paste it in a message to a friend.');
+    if (r === 'copied') flash('Copied! Paste it in a message to a friend.');
     else if (r === 'failed') flash('Couldn’t share. Try again.');
   }
 
@@ -125,8 +134,8 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
       onReported(place.key);
       setReportMsg({
         text: r.ok
-          ? '✅ Thanks for keeping Rally. safe. This place is now hidden for you, and it will be checked.'
-          : '✅ This place is now hidden for you. (Reports can’t be sent until the app owner connects a database.)',
+          ? 'Thanks for keeping Rally. safe. This place is now hidden for you, and it will be checked.'
+          : 'This place is now hidden for you. (Reports can’t be sent until the app owner connects a database.)',
       });
     } else setReportMsg({ bad: true, text: r.message });
   }
@@ -137,7 +146,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
       key: place.key,
       name: place.name,
       address: place.address,
-      link: place.volunteerUrl || place.website,
+      link: place.volunteerUrl || '',
       start: when.toISOString(),
       hours,
     };
@@ -162,72 +171,80 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
     <View style={s.screen}>
       <Header title={place.name} onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-        <Text style={[s.body, { color: C.ink }]}>
-          {kind?.emoji} {kind?.name}
-        </Text>
-        <Text style={[s.body, { marginTop: 4 }]}>
-          📍 {place.address || 'Address not listed — look it up with a trusted adult'} · {place.miles} mi away
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <IconTile name={KIND_ICONS[place.type] || 'location-outline'} size={40} />
+          <Text style={[s.body, { color: C.ink, marginLeft: 10, fontWeight: '600' }]}>{kind?.name}</Text>
+        </View>
+        <IconText
+          icon="location-outline"
+          text={`${place.address || 'Address not listed — look it up with a trusted adult'} · ${place.miles} mi away`}
+          size={14}
+          style={{ marginTop: 12 }}
+        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 8 }}>
           <Stars value={summary && summary.count ? summary.rating : 0} />
-          <Text style={[s.body, { fontSize: 14, marginLeft: 6 }]}>
+          <Text style={[s.body, { fontSize: 14, marginLeft: 4 }]}>
             {summary && summary.count
               ? `${summary.rating} average · ${summary.count} rating${summary.count > 1 ? 's' : ''}`
               : 'No ratings yet'}
           </Text>
         </View>
-        {place.confirmed ? (
-          <Text style={{ fontWeight: '800', color: C.green, marginTop: 8 }}>✅ Has a volunteer page on its own website</Text>
+        {place.volunteerUrl ? (
+          <Button title="Volunteer sign-up page" icon="open-outline" onPress={() => Linking.openURL(place.volunteerUrl).catch(() => {})} />
         ) : (
-          <Text style={{ fontWeight: '700', color: C.accent, marginTop: 8 }}>Volunteering not confirmed — a trusted adult can call or visit to ask.</Text>
+          <View style={[s.card, { backgroundColor: C.accentSoft, borderColor: C.accentSoft, marginTop: 12, marginBottom: 0 }]}>
+            <IconText
+              icon="help-circle-outline"
+              text="Rally. couldn’t find a volunteer sign-up page for this place. A trusted adult can call or visit to ask."
+              color={C.accent}
+              size={14}
+            />
+          </View>
         )}
-        {place.volunteerUrl || place.website ? (
-          <Button
-            title={place.volunteerUrl ? 'Volunteer sign-up page ↗' : 'Website ↗'}
-            onPress={() => Linking.openURL(place.volunteerUrl || place.website).catch(() => {})}
-          />
-        ) : null}
 
         <View style={{ flexDirection: 'row', marginTop: 16, marginHorizontal: -4 }}>
-          <Action icon={isFavorite ? '♥' : '♡'} label={isFavorite ? 'Saved' : 'Save'} active={isFavorite} onPress={() => {
+          <Action icon={isFavorite ? 'heart' : 'heart-outline'} label={isFavorite ? 'Saved' : 'Save'} active={isFavorite} onPress={() => {
             onToggleFavorite(place);
-            flash(isFavorite ? 'Removed from Saved.' : '♥ Saved! Find it in the Saved tab.');
+            flash(isFavorite ? 'Removed from Saved.' : 'Saved! Find it in the Saved tab.');
           }} />
-          <Action icon="↗" label="Share" onPress={share} />
-          <Action icon="🗓️" label="Add day" active={panel === 'event'} onPress={() => setPanel(panel === 'event' ? null : 'event')} />
-          <Action icon="🚩" label="Report" active={panel === 'report'} onPress={() => setPanel(panel === 'report' ? null : 'report')} />
+          <Action icon="share-outline" label="Share" onPress={share} />
+          <Action icon="calendar-outline" label="Add day" active={panel === 'event'} onPress={() => setPanel(panel === 'event' ? null : 'event')} />
+          <Action icon="flag-outline" label="Report" active={panel === 'report'} onPress={() => setPanel(panel === 'report' ? null : 'report')} />
         </View>
-        {note ? <Text style={{ marginTop: 10, fontWeight: '800', color: C.brand, textAlign: 'center' }}>{note}</Text> : null}
+        {note ? <Text style={{ marginTop: 10, fontWeight: '700', color: C.brand, textAlign: 'center' }}>{note}</Text> : null}
 
         {panel === 'event' ? (
           <View style={[s.card, { marginTop: 14 }]}>
-            <Text style={{ fontSize: 17, fontWeight: '900', color: C.ink }}>Add a volunteer day you signed up for</Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>Add a volunteer day you signed up for</Text>
             <Text style={[s.body, { fontSize: 14 }]}>Rally. will remind you before it starts.</Text>
             <Stepper label="Day" value={when.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} onMinus={() => shiftDay(-1)} onPlus={() => shiftDay(1)} />
             <Stepper label="Time" value={when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} onMinus={() => shiftTime(-30)} onPlus={() => shiftTime(30)} />
             <Stepper label="Hours" value={`${hours} hour${hours > 1 ? 's' : ''}`} onMinus={() => setHours((h) => Math.max(1, h - 1))} onPlus={() => setHours((h) => Math.min(8, h + 1))} />
             {savedEvent ? (
               <View style={{ marginTop: 12 }}>
-                <Text style={{ fontWeight: '800', color: C.green }}>
-                  ✅ Added for {formatWhen(savedEvent.start)}.{Platform.OS === 'web' ? '' : ' You’ll get a reminder the day before and 1 hour before.'}
-                </Text>
-                <Button title="Add to Google Calendar ↗" kind="ghost" onPress={() => Linking.openURL(googleCalendarUrl(savedEvent)).catch(() => {})} />
-                {Platform.OS === 'web' ? <Button title="Download for Apple / Outlook calendar" kind="ghost" onPress={() => downloadIcs(savedEvent)} /> : null}
+                <IconText
+                  icon="checkmark-circle"
+                  text={`Added for ${formatWhen(savedEvent.start)}.${Platform.OS === 'web' ? '' : ' You’ll get a reminder the day before and 1 hour before.'}`}
+                  color={C.green}
+                  bold
+                />
+                <Button title="Add to Google Calendar" icon="logo-google" kind="secondary" onPress={() => Linking.openURL(googleCalendarUrl(savedEvent)).catch(() => {})} />
+                {Platform.OS === 'web' ? <Button title="Download for Apple / Outlook calendar" icon="download-outline" kind="secondary" onPress={() => downloadIcs(savedEvent)} /> : null}
               </View>
             ) : (
-              <Button title="Save and remind me" onPress={addDay} style={{ marginTop: 14 }} />
+              <Button title="Save and remind me" icon="notifications-outline" onPress={addDay} style={{ marginTop: 14 }} />
             )}
           </View>
         ) : null}
 
         {panel === 'report' ? (
           <View style={[s.card, { marginTop: 14 }]}>
-            <Text style={{ fontSize: 17, fontWeight: '900', color: C.ink }}>What’s wrong with this listing?</Text>
+            <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>What’s wrong with this listing?</Text>
             {reportMsg && !reportMsg.bad ? (
               <View>
-                <Text style={{ fontWeight: '800', color: C.green, marginTop: 10 }}>{reportMsg.text}</Text>
+                <IconText icon="checkmark-circle" text={reportMsg.text} color={C.green} bold style={{ marginTop: 10 }} />
                 <Text style={[s.body, { fontSize: 14, marginTop: 6 }]}>If something happened that scared you, tell a trusted adult right away.</Text>
-                <Button title="‹ Back to the list" kind="ghost" onPress={goBack} />
+                <Button title="Back to the list" icon="chevron-back" kind="secondary" onPress={goBack} />
               </View>
             ) : (
               <View>
@@ -239,22 +256,25 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
                       setReason(r.id);
                     }}
                     accessibilityRole="radio"
+                    accessibilityLabel={r.label}
                     accessibilityState={{ checked: reason === r.id }}
-                    style={{ paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, marginTop: 8, borderWidth: 2, borderColor: reason === r.id ? C.brand : C.line, backgroundColor: reason === r.id ? C.brandSoft : '#fff' }}
+                    style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 11, paddingHorizontal: 12, borderRadius: 12, marginTop: 8, borderWidth: 1.5, borderColor: reason === r.id ? C.brand : C.line, backgroundColor: reason === r.id ? C.brandSoft : '#fff' }}
                   >
-                    <Text style={{ fontWeight: '700', color: C.ink }}>{r.label}</Text>
+                    <Icon name={r.icon} size={18} color={reason === r.id ? C.brand : C.soft} style={{ marginRight: 10 }} />
+                    <Text style={{ fontWeight: '600', color: C.ink, flex: 1 }}>{r.label}</Text>
+                    <Icon name={reason === r.id ? 'radio-button-on' : 'radio-button-off'} size={18} color={reason === r.id ? C.brand : C.faint} />
                   </Pressable>
                 ))}
                 <TextInput
                   value={reportNote}
                   onChangeText={setReportNote}
                   placeholder="Tell us more (optional, no personal info)"
-                  placeholderTextColor="#9AA0B5"
+                  placeholderTextColor={C.faint}
                   maxLength={150}
                   style={input}
                 />
-                {reportMsg ? <Text style={{ color: C.accent, fontWeight: '700' }}>{reportMsg.text}</Text> : null}
-                <Button title="Send report" kind="accent" onPress={sendReport} />
+                {reportMsg ? <IconText icon="alert-circle" text={reportMsg.text} color={C.accent} bold /> : null}
+                <Button title="Send report" icon="flag" kind="danger" onPress={sendReport} />
               </View>
             )}
           </View>
@@ -265,7 +285,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
           {myRating ? (
             <View style={{ alignItems: 'center' }}>
               <Stars value={myRating} size={34} />
-              <Text style={{ fontSize: 18, fontWeight: '900', color: C.green, marginTop: 8 }}>Thanks for rating! 🙌</Text>
+              <Text style={{ fontSize: 17, fontWeight: '700', color: C.green, marginTop: 10 }}>Thanks for rating!</Text>
               <Text style={[s.body, { fontSize: 14 }]}>
                 You gave it {myRating} star{myRating > 1 ? 's' : ''}.
               </Text>
@@ -275,7 +295,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
               <Text style={[s.body, { color: C.ink, marginBottom: 8 }]}>How many stars would you give it?</Text>
               <Stars value={0} size={40} onPick={rate} />
               {sending ? <Text style={[s.body, { fontSize: 14, marginTop: 6 }]}>Sending…</Text> : null}
-              {rateMsg ? <Text style={{ marginTop: 8, fontWeight: '700', color: C.accent, textAlign: 'center' }}>{rateMsg}</Text> : null}
+              {rateMsg ? <IconText icon="alert-circle" text={rateMsg} color={C.accent} bold style={{ marginTop: 10 }} /> : null}
             </View>
           )}
         </View>

@@ -1,7 +1,7 @@
 // Shows REAL places near the student for one kind of volunteer place:
-// name, address, distance, and a sign-up or website link when one is listed.
+// name, address, distance, and a link ONLY when it goes to a volunteer sign-up page.
 import { Linking, Pressable, Text, View } from 'react-native';
-import { C, Spinner, s } from './ui';
+import { C, Icon, IconText, Spinner, s } from './ui';
 import { tap } from './feel';
 import { placeKey, slimPlace } from './mine';
 import { NEARBY_MESSAGES } from './nearby';
@@ -16,22 +16,28 @@ function open(url) {
   Linking.openURL(url).catch(() => {});
 }
 
-function LinkButton({ title, url, strong }) {
+export function SignUpButton({ url }) {
   return (
     <Pressable
-      onPress={() => open(url)}
+      onPress={() => {
+        tap();
+        open(url);
+      }}
       accessibilityRole="link"
+      accessibilityLabel="Volunteer sign-up page"
       style={{
-        marginTop: 8,
-        marginRight: 8,
+        marginTop: 10,
         paddingVertical: 8,
         paddingHorizontal: 12,
         borderRadius: 10,
-        backgroundColor: strong ? C.brand : C.brandSoft,
+        backgroundColor: C.brand,
         alignSelf: 'flex-start',
+        flexDirection: 'row',
+        alignItems: 'center',
       }}
     >
-      <Text style={{ fontWeight: '800', color: strong ? '#fff' : C.brand }}>{title} ↗</Text>
+      <Text style={{ fontWeight: '700', color: '#fff', marginRight: 6 }}>Volunteer sign-up</Text>
+      <Icon name="open-outline" size={15} color="#fff" />
     </Pressable>
   );
 }
@@ -45,32 +51,36 @@ function Place({ p, first, type, onOpen, summary, saved }) {
       }}
       accessibilityRole="button"
       accessibilityLabel={`Open ${p.name}`}
-      style={{ paddingVertical: 10, borderTopWidth: first ? 0 : 1, borderTopColor: C.line }}
+      style={{ paddingVertical: 12, borderTopWidth: first ? 0 : 1, borderTopColor: C.line }}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink, flex: 1 }}>{p.name}</Text>
-        {saved ? <Text style={{ color: C.brand, fontSize: 16, marginLeft: 6 }}>♥</Text> : null}
-        <Text style={{ fontSize: 20, color: C.soft, marginLeft: 6 }}>›</Text>
+        <Text style={{ fontSize: 15, fontWeight: '700', color: C.ink, flex: 1 }}>{p.name}</Text>
+        {saved ? <Icon name="heart" size={16} color={C.brand} style={{ marginLeft: 6 }} /> : null}
+        <Icon name="chevron-forward" size={18} color={C.faint} style={{ marginLeft: 6 }} />
       </View>
       {summary && summary.count ? (
-        <Text style={{ fontSize: 13, color: '#B7791F', fontWeight: '800', marginTop: 2 }}>
-          ★ {summary.rating} average · {summary.count} rating{summary.count > 1 ? 's' : ''}
-        </Text>
+        <IconText
+          icon="star"
+          iconColor={C.star}
+          text={`${summary.rating} average · ${summary.count} rating${summary.count > 1 ? 's' : ''}`}
+          color={C.ink}
+          size={13}
+          bold
+          style={{ marginTop: 3 }}
+        />
       ) : null}
-      <Text style={[s.body, { fontSize: 14, marginTop: 2 }]}>
-        {p.address || 'Address not listed — look it up with a trusted adult'} · {p.miles} mi away
-      </Text>
-      {p.confirmed ? (
-        <Text style={{ fontSize: 13, fontWeight: '800', color: C.green, marginTop: 4 }}>✅ Has a volunteer page on its own website</Text>
+      <IconText icon="location-outline" text={`${p.address || 'Address not listed — look it up with a trusted adult'} · ${p.miles} mi`} size={13} style={{ marginTop: 3 }} />
+      {p.volunteerUrl ? (
+        <SignUpButton url={p.volunteerUrl} />
       ) : (
-        <Text style={{ fontSize: 13, fontWeight: '700', color: C.accent, marginTop: 4 }}>
-          Volunteering not confirmed — a trusted adult can call or visit to ask.
-        </Text>
+        <IconText
+          icon="help-circle-outline"
+          text="No volunteer sign-up page found. A trusted adult can call or visit to ask."
+          color={C.accent}
+          size={12}
+          style={{ marginTop: 6 }}
+        />
       )}
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-        {p.volunteerUrl ? <LinkButton title="Volunteer sign-up page" url={p.volunteerUrl} strong /> : null}
-        {!p.volunteerUrl && p.website ? <LinkButton title="Website" url={p.website} /> : null}
-      </View>
     </Pressable>
   );
 }
@@ -95,9 +105,11 @@ export function NearbyStatus({ nearby, boxed }) {
         <Pressable
           onPress={nearby.retry}
           accessibilityRole="button"
-          style={{ marginTop: 10, alignSelf: 'flex-start', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, backgroundColor: C.brand }}
+          accessibilityLabel="Try again"
+          style={{ marginTop: 10, alignSelf: 'flex-start', paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, backgroundColor: C.brand, flexDirection: 'row', alignItems: 'center' }}
         >
-          <Text style={{ color: '#fff', fontWeight: '800' }}>↻ Try again</Text>
+          <Icon name="refresh" size={16} color="#fff" style={{ marginRight: 6 }} />
+          <Text style={{ color: '#fff', fontWeight: '700' }}>Try again</Text>
         </Pressable>
       ) : null}
     </View>
@@ -112,19 +124,19 @@ export default function RealPlaces({ nearby, type, full, onOpen, summaries, save
   const list = nearby.byType[type] || [];
   if (list.length === 0) {
     return (
-      <Text style={[s.body, { fontSize: 14, marginTop: 6 }]}>
-        None found within 10 miles on the map. A trusted adult can help you search.
-      </Text>
+      <IconText icon="search-outline" text="None found within 10 miles on the map. A trusted adult can help you search." style={{ marginTop: 8 }} />
     );
   }
   if (!full) {
     const p = list[0];
     return (
-      <Text style={[s.body, { fontSize: 14, marginTop: 6, color: C.ink }]}>
-        {p.confirmed ? '✅ ' : '📍 '}
-        {p.confirmed ? 'Volunteer at: ' : 'Closest: '}
-        <Text style={{ fontWeight: '800' }}>{p.name}</Text> · {p.miles} mi
-      </Text>
+      <IconText
+        icon={p.confirmed ? 'checkmark-circle' : 'location-outline'}
+        iconColor={p.confirmed ? C.green : C.soft}
+        text={`${p.confirmed ? 'Sign up at' : 'Closest'}: ${p.name} · ${p.miles} mi`}
+        color={C.ink}
+        style={{ marginTop: 8 }}
+      />
     );
   }
   return (
@@ -141,8 +153,8 @@ export default function RealPlaces({ nearby, type, full, onOpen, summaries, save
         />
       ))}
       <Text style={[s.body, { fontSize: 12, marginTop: 8 }]}>
-        Tap a place to rate, save, share, report it, or get reminders. Real places from the map ({nearby.source}). “✅” means Rally. found a volunteer page on the place’s own website.
-        Age rules and openings change, so always check the page with a trusted adult before you go.
+        Tap a place to rate, save, share, report it, or get reminders. “Volunteer sign-up” opens the sign-up page Rally. found on the
+        place’s own website. Age rules and openings change, so check it with a trusted adult before you go. Map data {nearby.source}.
       </Text>
     </View>
   );

@@ -47,7 +47,7 @@ export async function scheduleReminders(event) {
       if (when.getTime() > Date.now() + 30000) {
         ids.push(
           await Notifications.scheduleNotificationAsync({
-            content: { title: 'Rally. reminder 🙌', body },
+            content: { title: 'Rally. reminder', body },
             trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: when, channelId: 'reminders' },
           })
         );

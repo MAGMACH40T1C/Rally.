@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { Button, C, Chip, Header, s } from '../ui';
+import { Button, C, Chip, Header, IconText, s } from '../ui';
 import { AGE_GROUPS, COMPANY, INTERESTS, SETTINGS, TIMES } from '../data/checklist';
 import { findMatches } from '../askAI';
 
@@ -34,7 +34,7 @@ export default function ChecklistScreen({ answers, setAnswers, onResults, goBack
 
   return (
     <View style={s.screen}>
-      <Header title="Your checklist" onBack={goBack} />
+      <Header title="Find my matches" subtitle="Answer 5 quick questions. The AI uses only these answers." onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
 
         <Text style={[s.h2, { marginTop: 4 }]}>1. How old are you?</Text>
@@ -72,14 +72,14 @@ export default function ChecklistScreen({ answers, setAnswers, onResults, goBack
           ))}
         </View>
 
-        {missing ? <Text style={[s.body, { marginTop: 18 }]}>{missing}</Text> : null}
+        {missing ? <IconText icon="information-circle-outline" text={missing} style={{ marginTop: 18 }} /> : null}
         {error ? (
           <View style={[s.card, { backgroundColor: C.accentSoft, borderColor: C.accentSoft, marginTop: 16 }]}>
-            <Text style={{ color: C.ink, fontSize: 15, lineHeight: 21 }}>😕 {error}</Text>
+            <IconText icon="cloud-offline-outline" text={error} color={C.ink} size={15} iconColor={C.accent} />
           </View>
         ) : null}
 
-        <Button title={thinking ? 'Thinking…' : '✨ Find my matches'} onPress={ask} disabled={!canAsk} loading={thinking} style={{ marginTop: 20 }} />
+        <Button icon="sparkles" title={thinking ? 'Thinking…' : 'Find my matches'} onPress={ask} disabled={!canAsk} loading={thinking} style={{ marginTop: 20 }} />
       </ScrollView>
     </View>
   );

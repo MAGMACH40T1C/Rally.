@@ -89,6 +89,17 @@ Shared ratings and reports need a database. On your computer they're saved in `c
 3. Deployments → … → **Redeploy**.
 Until then, the live site says "Ratings and reports aren't switched on yet". Save, share, reminders and the age filter work without it.
 
+## Look (updated)
+- Slogan: "Find your crew. Change your community." (cover screen and Home).
+- Colors: deep teal #0E6B68 (main), navy text #0F1B2D on light gray #F4F6F8, amber stars #F2A93B, rust #B5471B for warnings/reports. All colors live in `src/ui.js` (C).
+- Icons: Ionicons from `@expo/vector-icons` instead of emojis (tab bar, buttons, places, safety tips). Icons for each kind of place: KIND_ICONS in `src/ui.js`.
+- App icon: white "R." with an amber dot on teal.
+
+## Sign-up links (updated)
+- The only link Rally. shows is a volunteer sign-up page — never just a homepage. Places with none say so ("couldn't find a volunteer sign-up page") instead of linking.
+- `lib/volunteer.js` finds the place's volunteer page, then follows it to the actual "Apply" / "Sign up" / "Register" page when there is one (same website or a known volunteer sign-up service), skipping Donate, Jobs, Newsletter and similar links. If the page doesn't open, no link is shown.
+- Sharing and calendar events also use only the sign-up link.
+
 ## What's next
 - Test with real students and fix anything confusing.
 - Put the web version online with Vercel (steps above).
