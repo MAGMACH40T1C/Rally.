@@ -91,7 +91,7 @@ export default function FramesScreen({ account, goBack, onAccount }) {
                 a.id,
                 <Avatar avatar={account.avatar} nickname={account.nickname} level={level} frame={a.frame} size={60} showLevel={false} />,
                 SPECIAL_FRAMES[a.frame].name,
-                a.earned ? t('Tap to show') : t(a.desc),
+                a.earned ? t('Tap to show') : `${t('How to get it')}: ${t(a.desc)}`,
                 a.earned,
                 account.frame === a.frame,
                 () => save({ frame: a.frame })
@@ -109,7 +109,7 @@ export default function FramesScreen({ account, goBack, onAccount }) {
                 `lv${lv}`,
                 <Avatar avatar={account.avatar} nickname={account.nickname} level={lv} size={60} />,
                 `${t('Level {n}', { n: lv })} · ${LEVEL_FRAMES[lv].name}`,
-                lv <= level ? (lv === level ? t('Your level') : t('Unlocked')) : t('{n} hours', { n: LEVEL_HOURS[lv] }),
+                lv <= level ? (lv === level ? t('Your level') : t('Unlocked')) : `${t('How to get it')}: ${t('{n} hours in total', { n: LEVEL_HOURS[lv] })}`,
                 lv === level,
                 lv === level && account.frame === 'level',
                 () => save({ frame: 'level' })

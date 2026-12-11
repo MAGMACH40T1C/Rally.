@@ -8,6 +8,7 @@ import Avatar, { LevelPill, TagPill } from '../Avatar';
 import { LEVEL_HOURS, MAX_LEVEL } from '../../lib/progress';
 import { categoryName, niceDate } from '../Listings';
 import { t } from '../i18n';
+import { Collapsible, FrameRows, TagRows, frameSummary, tagSummary } from '../Collections';
 
 function Stat({ value, label, icon }) {
   return (
@@ -40,6 +41,8 @@ function ProgressBar({ progress }) {
 
 export default function ProfileScreen({ account, accountStatus, profile, go, refresh, role }) {
   const [refreshing, setRefreshing] = useState(false);
+  const [showTags, setShowTags] = useState(false);
+  const [showFrames, setShowFrames] = useState(false);
   const pull = async () => {
     setRefreshing(true);
     await refresh();
@@ -176,25 +179,37 @@ export default function ProfileScreen({ account, accountStatus, profile, go, ref
               ))}
             </ScrollView>
 
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 10 }}>
-              <Text style={s.section}>{t('Tags')}</Text>
-              <Pressable onPress={() => go('frames')} hitSlop={8} accessibilityRole="button">
-                <Text style={{ color: C.brand, fontWeight: '700' }}>{t('Pick my tag')}</Text>
-              </Pressable>
-            </View>
-            <View style={s.group}>
-              {a.achievements.map((x, i, arr) => (
-                <View key={x.id} style={[s.row, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
-                  <View style={{ flex: 1 }}>
-                    <TagPill tag={x.tag} locked={!x.earned} />
-                    <Text style={{ fontSize: 12.5, color: C.soft, marginTop: 5 }}>
-                      {x.earned ? t('Unlocked') : t('How to get it')}: {t(x.desc)}
-                    </Text>
-                  </View>
-                  {x.earned ? <Icon name={a.tag === x.tag ? 'checkmark-circle' : 'checkmark'} size={20} color={a.tag === x.tag ? '#C8961E' : C.green} /> : null}
-                </View>
-              ))}
-            </View>
+            <Collapsible
+              title={t('Tags')}
+              summary={tagSummary(a)}
+              open={showTags}
+              onToggle={() => setShowTags(!showTags)}
+              showLabel={t('Show all tags')}
+              hideLabel={t('Hide tags')}
+              right={
+                <Pressable onPress={() => go('frames')} hitSlop={8} accessibilityRole="button">
+                  <Text style={{ color: C.brand, fontWeight: '700' }}>{t('Pick my tag')}</Text>
+                </Pressable>
+              }
+            >
+              <TagRows account={a} />
+            </Collapsible>
+
+            <Collapsible
+              title={t('Profile frames')}
+              summary={frameSummary(a)}
+              open={showFrames}
+              onToggle={() => setShowFrames(!showFrames)}
+              showLabel={t('Show how to get every frame')}
+              hideLabel={t('Hide frames')}
+              right={
+                <Pressable onPress={() => go('frames')} hitSlop={8} accessibilityRole="button">
+                  <Text style={{ color: C.brand, fontWeight: '700' }}>{t('Pick my frame')}</Text>
+                </Pressable>
+              }
+            >
+              <FrameRows account={a} />
+            </Collapsible>
 
             <Text style={[s.section, { marginTop: 18, marginBottom: 10 }]}>{t('Hours history')}</Text>
             {a.hoursLog.length === 0 ? (
