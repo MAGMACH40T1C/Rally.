@@ -4,7 +4,7 @@ import { Animated, Pressable, RefreshControl, ScrollView, Text, View } from 'rea
 import { useEffect, useState } from 'react';
 import { Badge, Button, C, Empty, GradientCard, Header, Icon, IconText, IconTile, Note, Row, Stars, s } from '../ui';
 import { FadeIn, motionReduced, tap, useCountUp } from '../feel';
-import Avatar, { LevelPill } from '../Avatar';
+import Avatar, { LevelPill, TagPill } from '../Avatar';
 import { LEVEL_HOURS, MAX_LEVEL } from '../../lib/progress';
 import { categoryName, niceDate } from '../Listings';
 import { t } from '../i18n';
@@ -92,9 +92,8 @@ export default function ProfileScreen({ account, accountStatus, profile, go, ref
               {!sponsor ? <LevelPill level={a.level} /> : null}
             </View>
             {a.tag ? (
-              <View style={{ marginTop: 6, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, flexDirection: 'row', alignItems: 'center' }}>
-                <Icon name="flame" size={13} color="#fff" style={{ marginRight: 4 }} />
-                <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>{a.tag}</Text>
+              <View style={{ marginTop: 8, alignSelf: 'center' }}>
+                <TagPill tag={a.tag} />
               </View>
             ) : null}
             <Text style={{ color: 'rgba(255,255,255,0.85)', marginTop: 6, fontWeight: '600' }}>
@@ -176,6 +175,26 @@ export default function ProfileScreen({ account, accountStatus, profile, go, ref
                 </View>
               ))}
             </ScrollView>
+
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 10 }}>
+              <Text style={s.section}>{t('Tags')}</Text>
+              <Pressable onPress={() => go('frames')} hitSlop={8} accessibilityRole="button">
+                <Text style={{ color: C.brand, fontWeight: '700' }}>{t('Pick my tag')}</Text>
+              </Pressable>
+            </View>
+            <View style={s.group}>
+              {a.achievements.map((x, i, arr) => (
+                <View key={x.id} style={[s.row, i === arr.length - 1 && { borderBottomWidth: 0 }]}>
+                  <View style={{ flex: 1 }}>
+                    <TagPill tag={x.tag} locked={!x.earned} />
+                    <Text style={{ fontSize: 12.5, color: C.soft, marginTop: 5 }}>
+                      {x.earned ? t('Unlocked') : t('How to get it')}: {t(x.desc)}
+                    </Text>
+                  </View>
+                  {x.earned ? <Icon name={a.tag === x.tag ? 'checkmark-circle' : 'checkmark'} size={20} color={a.tag === x.tag ? '#C8961E' : C.green} /> : null}
+                </View>
+              ))}
+            </View>
 
             <Text style={[s.section, { marginTop: 18, marginBottom: 10 }]}>{t('Hours history')}</Text>
             {a.hoursLog.length === 0 ? (

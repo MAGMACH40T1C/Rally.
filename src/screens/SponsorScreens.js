@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { Badge, Button, C, Chip, Empty, GradientCard, Header, Icon, IconText, Note, Stars, Stepper, Toggle, s } from '../ui';
 import { FadeIn, success, tap, warn } from '../feel';
-import Avatar, { LevelPill } from '../Avatar';
+import Avatar, { LevelPill, TagPill } from '../Avatar';
 import { accountCall } from '../account';
 import { Facts, ListingCard, categoryName, localDay, niceDate } from '../Listings';
 import { PLACES } from '../data/places';
@@ -99,7 +99,7 @@ function VolunteerCard({ v, l, onUpdated, go }) {
             <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{v.nickname}</Text>
             <LevelPill level={v.level} />
           </View>
-          {v.tag ? <Text style={{ fontSize: 12.5, color: C.brand, fontWeight: '700' }}>{v.tag}</Text> : null}
+          {v.tag ? <View style={{ marginTop: 3 }}><TagPill tag={v.tag} size="small" /></View> : null}
           {v.rating ? <Text style={{ fontSize: 12.5, color: C.soft }}>{v.rating.count ? `★ ${v.rating.rating} (${v.rating.count})` : t('No ratings yet')}</Text> : null}
         </View>
         <Icon name="chevron-forward" size={18} color={C.faint} />
@@ -385,7 +385,7 @@ export function PublicProfileScreen({ person: v, goBack }) {
               <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900' }}>{v.nickname}</Text>
               {v.level ? <LevelPill level={v.level} /> : null}
             </View>
-            {v.tag ? <Text style={{ color: '#fff', fontWeight: '800', marginTop: 4 }}>{v.tag}</Text> : null}
+            {v.tag ? <View style={{ marginTop: 8, alignSelf: 'center' }}><TagPill tag={v.tag} /></View> : null}
             <View style={{ marginTop: 10, alignItems: 'center' }}>
               {v.rating ? (
                 v.rating.count ? (

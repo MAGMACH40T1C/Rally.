@@ -133,3 +133,25 @@ export function LevelPill({ level }) {
     </LinearGradient>
   );
 }
+
+// A tag like "Super Rally", shown in gold. locked: greyed out with a lock.
+export const GOLD = ['#A87408', '#E9B23C', '#FFE08A', '#E9B23C'];
+export function TagPill({ tag, locked = false, size = 'normal' }) {
+  if (!tag) return null;
+  const small = size === 'small';
+  const inner = (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Icon name={locked ? 'lock-closed' : 'pricetag'} size={small ? 11 : 13} color={locked ? C.faint : '#5A3A00'} style={{ marginRight: 4 }} />
+      <Text style={{ color: locked ? C.faint : '#4A2F00', fontWeight: '900', fontSize: small ? 11.5 : 13, letterSpacing: 0.2 }} numberOfLines={1}>
+        {tag}
+      </Text>
+    </View>
+  );
+  const box = { borderRadius: 999, paddingHorizontal: small ? 8 : 12, paddingVertical: small ? 3 : 5, alignSelf: 'flex-start' };
+  if (locked) return <View style={[box, { backgroundColor: C.line, borderWidth: 1, borderColor: C.line }]}>{inner}</View>;
+  return (
+    <LinearGradient colors={GOLD} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[box, { borderWidth: 1, borderColor: '#FFF1BF', shadowColor: '#B8860B', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 }]} accessibilityLabel={t('Tag: {tag}', { tag })}>
+      {inner}
+    </LinearGradient>
+  );
+}

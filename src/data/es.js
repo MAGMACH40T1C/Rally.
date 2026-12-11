@@ -198,6 +198,11 @@ export default {
   'Your level': 'Tu nivel',
   Unlocked: 'Desbloqueado',
 
+  Tags: 'Etiquetas',
+  'Pick my tag': 'Elegir mi etiqueta',
+  'How to get it': 'Cómo conseguirla',
+  'Tag: {tag}': 'Etiqueta: {tag}',
+  'Your tag shows in gold under your name for everyone. Unlocked: {a} of {b}. Tap an unlocked tag to show it.': 'Tu etiqueta se ve en dorado bajo tu nombre para todos. Desbloqueadas: {a} de {b}. Toca una desbloqueada para mostrarla.',
   // Achievements
   'First Steps': 'Primeros pasos',
   'Log your first volunteer hour.': 'Registra tu primera hora de voluntariado.',

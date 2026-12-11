@@ -5,7 +5,7 @@ import { FadeIn, tap } from '../feel';
 import { nearText } from '../data/profile';
 import { getPlace } from '../data/places';
 import { formatWhen, upcoming } from '../reminders';
-import Avatar, { LevelPill } from '../Avatar';
+import Avatar, { LevelPill, TagPill } from '../Avatar';
 import { ListingCard } from '../Listings';
 import { SLOGAN } from './CoverScreen';
 import { t } from '../i18n';
@@ -64,6 +64,7 @@ function MyProgress({ account, go }) {
         <View style={{ height: 8, borderRadius: 4, backgroundColor: C.line, overflow: 'hidden', marginTop: 6 }}>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: C.brand, width: `${Math.round(li.progress * 100)}%` }} />
         </View>
+        {account.tag ? <View style={{ marginTop: 6 }}><TagPill tag={account.tag} size="small" /></View> : null}
         <Text style={{ fontSize: 12, color: C.soft, marginTop: 4 }}>
           {li.next ? t('{n} h to Level {l}', { n: Math.round((li.next - account.hours) * 10) / 10, l: li.level + 1 }) : t('Max level!')}
         </Text>

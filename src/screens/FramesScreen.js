@@ -1,9 +1,9 @@
 // Frames & tags: every level frame (1–20), special frames from achievements, and tags.
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { C, Chip, Header, Icon, Note, s } from '../ui';
+import { C, Header, Icon, Note, Row, s } from '../ui';
 import { FadeIn, success, tap, warn } from '../feel';
-import Avatar from '../Avatar';
+import Avatar, { TagPill } from '../Avatar';
 import { LEVEL_FRAMES, LEVEL_HOURS, SPECIAL_FRAMES } from '../../lib/progress';
 import { accountCall } from '../account';
 import { t } from '../i18n';
@@ -54,13 +54,33 @@ export default function FramesScreen({ account, goBack, onAccount }) {
       <ScrollView contentContainerStyle={s.pad}>
         {msg ? <Note tone="danger" icon="alert-circle" text={msg} /> : null}
 
-        <Text style={[s.section, { marginBottom: 10 }]}>{t('Your tag')}</Text>
-        {tags.length === 0 ? <Note icon="pricetag-outline" text={t('Earn achievements to unlock tags like “Super Rally”.')} /> : null}
-        <View style={s.chips}>
-          {tags.length ? <Chip label={t('No tag')} selected={!account.tag} onPress={() => save({ tag: '' })} /> : null}
-          {tags.map((a) => (
-            <Chip key={a.id} label={a.tag} selected={account.tag === a.tag} onPress={() => save({ tag: a.tag })} />
-          ))}
+        <Text style={[s.section, { marginBottom: 10 }]}>{t('Tags')}</Text>
+        <Note icon="pricetag-outline" text={t('Your tag shows in gold under your name for everyone. Unlocked: {a} of {b}. Tap an unlocked tag to show it.', { a: tags.length, b: account.achievements.length })} />
+        <View style={s.group}>
+          {tags.length ? (
+            <Row icon="close-circle-outline" title={t('No tag')} right={<Icon name={!account.tag ? 'radio-button-on' : 'radio-button-off'} size={21} color={C.brand} />} onPress={() => save({ tag: '' })} />
+          ) : null}
+          {account.achievements.map((a, i, arr) => {
+            const on = account.tag === a.tag;
+            const body = (
+              <View style={[s.row, i === arr.length - 1 && { borderBottomWidth: 0 }, on && { backgroundColor: '#FFF7DD' }]}>
+                <View style={{ flex: 1 }}>
+                  <TagPill tag={a.tag} locked={!a.earned} />
+                  <Text style={{ fontSize: 12.5, color: C.soft, marginTop: 5 }}>
+                    {a.earned ? t('Unlocked') : t('How to get it')}: {t(a.desc)}
+                  </Text>
+                </View>
+                {a.earned ? <Icon name={on ? 'radio-button-on' : 'radio-button-off'} size={21} color={on ? '#C8961E' : C.faint} /> : <Icon name="lock-closed" size={16} color={C.faint} />}
+              </View>
+            );
+            return a.earned ? (
+              <Pressable key={a.id} onPress={() => { tap(); save({ tag: a.tag }); }} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={a.tag}>
+                {body}
+              </Pressable>
+            ) : (
+              <View key={a.id}>{body}</View>
+            );
+          })}
         </View>
 
         <Text style={[s.section, { marginTop: 18, marginBottom: 10 }]}>{t('Special frames')}</Text>

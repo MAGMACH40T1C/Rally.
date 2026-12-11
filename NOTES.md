@@ -125,6 +125,8 @@ People can report a post; 2 reports hide it.
 
 **Achievements** give tags and some give special frames: First Steps (1 h), Helping Hand (10 h), Community Champ (25 h, Sunburst frame), Super Rally (50 h, Rally Flame frame), Century Club (100 h, Century frame), Hometown Hero (250 h), Rally Legend (500 h, Legend frame), Explorer (3 places), Variety Pack (3 kinds), Paper Trail (5 sheets), Five-Star Volunteer (a 5-star rating, Starlight frame), Trusted Helper (3 sponsor confirmations). Pick your tag and frame in Profile → Frames & tags.
 
+**Tags (updated).** Profile has a Tags list showing every tag: unlocked ones in gold, locked ones grey with "How to get it". Frames & tags lists them all too; tap an unlocked one to show it. Your tag shows in gold under your name on your profile, on Home, on your public profile and on the sponsor's Volunteers list.
+
 **Mutual ratings.** Sponsors rate each volunteer 1–5 stars (once per post). It goes to the volunteer's Inbox and their overall rating. Volunteers can rate the event back after their hours are added; that goes to the sponsor's rating. Settings → Hide my rating makes it private.
 
 **Inbox.** Only messages from Rally. (welcome, sign-ups, hours added, ratings, level-ups, achievements, bans). No messages between people. The tab shows a red number for new messages.
