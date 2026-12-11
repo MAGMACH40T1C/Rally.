@@ -258,7 +258,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
                     accessibilityRole="radio"
                     accessibilityLabel={r.label}
                     accessibilityState={{ checked: reason === r.id }}
-                    style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 11, paddingHorizontal: 12, borderRadius: 12, marginTop: 8, borderWidth: 1.5, borderColor: reason === r.id ? C.brand : C.line, backgroundColor: reason === r.id ? C.brandSoft : '#fff' }}
+                    style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 11, paddingHorizontal: 12, borderRadius: 12, marginTop: 8, borderWidth: 1.5, borderColor: reason === r.id ? C.brand : C.line, backgroundColor: reason === r.id ? C.brandSoft : C.card }}
                   >
                     <Icon name={r.icon} size={18} color={reason === r.id ? C.brand : C.soft} style={{ marginRight: 10 }} />
                     <Text style={{ fontWeight: '600', color: C.ink, flex: 1 }}>{r.label}</Text>

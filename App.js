@@ -6,6 +6,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { C, TabBar } from './src/ui';
 import { ScreenTransition, success } from './src/feel';
+import { t } from './src/i18n';
+import { DEFAULT_SETTINGS, loadSettings, saveSettings, applySettings } from './src/settings';
+import { accountCall } from './src/account';
 import { EMPTY_ANSWERS } from './src/data/checklist';
 import HomeScreen from './src/screens/HomeScreen';
 import ChecklistScreen from './src/screens/ChecklistScreen';
@@ -17,37 +20,74 @@ import CoverScreen from './src/screens/CoverScreen';
 import WelcomeScreen from './src/screens/WelcomeScreen';
 import RealPlaceScreen from './src/screens/RealPlaceScreen';
 import SavedScreen from './src/screens/SavedScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import EditProfileScreen from './src/screens/EditProfileScreen';
+import FramesScreen from './src/screens/FramesScreen';
+import InboxScreen from './src/screens/InboxScreen';
+import LogHoursScreen from './src/screens/LogHoursScreen';
+import SettingsScreen from './src/screens/SettingsScreen';
+import ListingScreen from './src/screens/ListingScreen';
+import { BanScreen, NewPostScreen, PostDetailScreen, PublicProfileScreen, SponsorPostsScreen, VolunteersScreen } from './src/screens/SponsorScreens';
 import { loadMine, placeKey, saveEvents, saveFavorites, saveHidden, saveRatings } from './src/mine';
 import { getSummaries } from './src/community';
 import { cancelReminders, scheduleReminders } from './src/reminders';
 import { EMPTY_PROFILE } from './src/data/profile';
 import { fetchNearby } from './src/nearby';
+import { localDay } from './src/Listings';
 
-// Saved only on this device: checklist answers, nickname and general location.
-// AI answers (chats) are never saved, and the location is never sent to the AI.
+// Saved only on this device: checklist answers, nickname, account type and general
+// location. The location is never sent to the AI and never shown on the profile.
 const SAVE_KEY = 'rally.checklist.v1';
 const PROFILE_KEY = 'rally.profile.v1';
 
-// The bottom tabs. Each tab keeps its own history of screens.
-const TABS = [
-  { id: 'home', label: 'Home', icon: 'home', root: 'home' },
-  { id: 'match', label: 'Match', icon: 'sparkles', root: 'checklist' },
-  { id: 'places', label: 'Places', icon: 'location', root: 'browse' },
-  { id: 'saved', label: 'Saved', icon: 'heart', root: 'saved' },
-  { id: 'safety', label: 'Safety', icon: 'shield-checkmark', root: 'safety' },
-];
-const TAB_FOR_ROOT = Object.fromEntries(TABS.map((t) => [t.root, t.id]));
-const FRESH_STACKS = Object.fromEntries(TABS.map((t) => [t.id, [{ name: t.root }]]));
+// Each kind of person gets their own bottom tabs. Each tab keeps its own history.
+const TABS_FOR = {
+  student: [
+    { id: 'home', label: 'Home', icon: 'home', root: 'home' },
+    { id: 'match', label: 'Match', icon: 'sparkles', root: 'checklist' },
+    { id: 'places', label: 'Places', icon: 'location', root: 'browse' },
+    { id: 'inbox', label: 'Inbox', icon: 'mail', root: 'inbox' },
+    { id: 'profile', label: 'Profile', icon: 'person-circle', root: 'profile' },
+  ],
+  adult: [
+    { id: 'home', label: 'Home', icon: 'home', root: 'home' },
+    { id: 'places', label: 'Places', icon: 'location', root: 'browse' },
+    { id: 'saved', label: 'Saved', icon: 'heart', root: 'saved' },
+    { id: 'inbox', label: 'Inbox', icon: 'mail', root: 'inbox' },
+    { id: 'profile', label: 'Profile', icon: 'person-circle', root: 'profile' },
+  ],
+  sponsor: [
+    { id: 'posts', label: 'My posts', icon: 'megaphone', root: 'posts' },
+    { id: 'new', label: 'Post', icon: 'add-circle', root: 'new-post' },
+    { id: 'volunteers', label: 'Volunteers', icon: 'people', root: 'volunteers' },
+    { id: 'inbox', label: 'Inbox', icon: 'mail', root: 'inbox' },
+    { id: 'profile', label: 'Profile', icon: 'person-circle', root: 'profile' },
+  ],
+};
+const freshStacks = (tabs) => Object.fromEntries(tabs.map((x) => [x.id, [{ name: x.root }]]));
 
 export default function App() {
-  // phase: 'cover' -> 'welcome' (the two questions) -> 'app' (tabs)
+  const [settings, setSettingsState] = useState(DEFAULT_SETTINGS);
+  const [ready, setReady] = useState(false);
+  // phase: 'cover' -> 'welcome' (who you are + the two questions) -> 'app' (tabs)
   const [phase, setPhase] = useState('cover');
-  const [editingProfile, setEditingProfile] = useState(false);
+  const [editing, setEditing] = useState(null); // null | 'basics' | 'role'
+  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  const role = profile.role || 'student';
+  const TABS = TABS_FOR[role];
   const [tab, setTab] = useState('home');
-  const [stacks, setStacks] = useState(FRESH_STACKS);
+  const [stacks, setStacks] = useState(freshStacks(TABS));
   const direction = useRef('tab');
 
-  const [profile, setProfile] = useState(EMPTY_PROFILE);
+  // Account (server): profile, hours, levels, inbox count, ban.
+  const [account, setAccount] = useState(null);
+  const [accountStatus, setAccountStatus] = useState({ status: 'loading' });
+  const [ban, setBan] = useState(null);
+  const [welcomeBusy, setWelcomeBusy] = useState(false);
+  const [welcomeProblem, setWelcomeProblem] = useState(null);
+  const [listings, setListings] = useState({ status: 'loading', listings: [] });
+  const [posts, setPosts] = useState({ status: 'loading', listings: [] });
+
   const [nearby, setNearby] = useState({ status: 'none' });
   const [nearbyTry, setNearbyTry] = useState(0);
   const [answers, setAnswers] = useState(EMPTY_ANSWERS);
@@ -61,34 +101,102 @@ export default function App() {
   const [summaries, setSummaries] = useState({});
   const [ageFilter, setAgeFilter] = useState(null);
 
+  // ---------- start-up ----------
   useEffect(() => {
-    loadMine().then((m) => {
+    Promise.all([
+      loadSettings(),
+      AsyncStorage.getItem(PROFILE_KEY).catch(() => null),
+      AsyncStorage.getItem(SAVE_KEY).catch(() => null),
+      loadMine(),
+    ]).then(([st, p, a, m]) => {
+      applySettings(st);
+      setSettingsState(st);
+      if (p) {
+        const prof = { ...EMPTY_PROFILE, ...JSON.parse(p) };
+        setProfile(prof);
+        const tabs = TABS_FOR[prof.role || 'student'];
+        setStacks(freshStacks(tabs));
+        setTab(tabs[0].id);
+      }
+      if (a) {
+        const ans = { ...EMPTY_ANSWERS, ...JSON.parse(a) };
+        setAnswers(ans);
+        if (ans.ageGroup) setAgeFilter(ans.ageGroup);
+      }
       setFavorites(m.favorites);
       setEvents(m.events);
       setHidden(m.hidden);
       setMyRatings(m.ratings);
+      setReady(true);
     });
   }, []);
 
-  // Ratings + "reported" flags for the real places on screen.
+  function setSettings(next) {
+    applySettings(next);
+    setSettingsState(next);
+    saveSettings(next);
+  }
+
+  // ---------- account ----------
+  async function refreshAccount() {
+    const r = await accountCall('me');
+    setAccountStatus(r);
+    if (r.status === 'ok') {
+      setAccount(r.account);
+      setBan(r.ban || null);
+    }
+    return r;
+  }
+  async function loadListings() {
+    if (role === 'sponsor' || !profile.location) return;
+    const [near, mine] = await Promise.all([accountCall('listings', { location: profile.location, radius: settings.radius }), accountCall('my-signups')]);
+    if (near.status !== 'ok') return setListings({ status: near.status, message: near.message, listings: [] });
+    const signed = mine.status === 'ok' ? mine.listings : [];
+    const ids = new Set(signed.map((l) => l.id));
+    const upcomingSigned = signed.filter((l) => l.date >= localDay(0));
+    setListings({ status: 'ok', listings: [...upcomingSigned, ...near.listings.filter((l) => !ids.has(l.id))] });
+  }
+  async function loadPosts() {
+    if (role !== 'sponsor') return;
+    const r = await accountCall('my-posts');
+    setPosts(r.status === 'ok' ? r : { status: r.status, message: r.message, listings: posts.listings });
+    if (r.status === 'banned') refreshAccount();
+  }
+  const refreshAll = () => Promise.all([refreshAccount(), role === 'sponsor' ? loadPosts() : loadListings()]);
+
+  useEffect(() => {
+    if (phase === 'app' && ready) refreshAll();
+  }, [phase, ready, role, profile.location?.label, settings.radius]);
+
+  // Light refresh when switching tabs (new ratings, hours, sign-ups...).
+  useEffect(() => {
+    if (phase !== 'app') return;
+    refreshAccount();
+    if (['home', 'places'].includes(tab)) loadListings();
+    if (['posts', 'volunteers'].includes(tab)) loadPosts();
+  }, [tab]);
+
+  // ---------- trusted places (map) ----------
   useEffect(() => {
     if (nearby.status !== 'ok') return;
-    const keys = [
-      ...Object.values(nearby.byType).flat().map(placeKey),
-      ...favorites.map((f) => f.key),
-    ];
+    const keys = [...Object.values(nearby.byType).flat().map(placeKey), ...favorites.map((f) => f.key)];
     getSummaries(keys).then((r) => r.ok && setSummaries((old) => ({ ...old, ...r.summaries })));
   }, [nearby, favorites.length]);
 
-  // Places reported by me, or by 2+ people, are hidden.
+  useEffect(() => {
+    if (!profile.location || role === 'sponsor' || phase !== 'app') return;
+    let alive = true;
+    setNearby({ status: 'loading' });
+    fetchNearby(profile.location, settings.radius).then((n) => alive && setNearby(n));
+    return () => {
+      alive = false;
+    };
+  }, [profile.location?.label, nearbyTry, settings.radius, role, phase]);
+
   const isHidden = (key) => hidden.includes(key) || Boolean(summaries[key] && (summaries[key].hidden || summaries[key].reportedByMe));
+  const base = { ...nearby, retry: () => setNearbyTry((n) => n + 1) };
   const nearbyView =
-    nearby.status === 'ok'
-      ? { ...nearbyWithRetryBase(), byType: Object.fromEntries(Object.entries(nearby.byType).map(([t, l]) => [t, l.filter((p) => !isHidden(placeKey(p)))])) }
-      : nearbyWithRetryBase();
-  function nearbyWithRetryBase() {
-    return { ...nearby, retry: () => setNearbyTry((n) => n + 1) };
-  }
+    nearby.status === 'ok' ? { ...base, byType: Object.fromEntries(Object.entries(nearby.byType).map(([k, l]) => [k, l.filter((p) => !isHidden(placeKey(p)))])) } : base;
   const savedKeys = new Set(favorites.map((f) => f.key));
 
   function toggleFavorite(place) {
@@ -97,7 +205,7 @@ export default function App() {
     saveFavorites(next);
   }
   async function addEvent(event) {
-    const reminderIds = await scheduleReminders(event);
+    const reminderIds = settings.reminders ? await scheduleReminders(event) : [];
     const next = [...events, { ...event, reminderIds }];
     setEvents(next);
     saveEvents(next);
@@ -109,7 +217,6 @@ export default function App() {
     setEvents(next);
     saveEvents(next);
   }
-  // Remembers my stars, and updates the average right away.
   function rated(key, stars, isNew) {
     const next = { ...myRatings, [key]: stars };
     setMyRatings(next);
@@ -118,8 +225,7 @@ export default function App() {
       setSummaries((old) => {
         const cur = old[key] || { rating: 0, count: 0 };
         const count = cur.count + 1;
-        const rating = Math.round(((cur.rating * cur.count + stars) / count) * 10) / 10;
-        return { ...old, [key]: { ...cur, rating, count } };
+        return { ...old, [key]: { ...cur, rating: Math.round(((cur.rating * cur.count + stars) / count) * 10) / 10, count } };
       });
     }
   }
@@ -130,59 +236,63 @@ export default function App() {
     if (savedKeys.has(key)) toggleFavorite({ key });
   }
 
-  // Real places near the student's ZIP or city (not saved; asked again each time).
-  useEffect(() => {
-    if (!profile.location) return;
-    let alive = true;
-    setNearby({ status: 'loading' });
-    fetchNearby(profile.location).then((n) => alive && setNearby(n));
-    return () => {
-      alive = false;
-    };
-  }, [profile.location?.label, nearbyTry]);
-
-
-  useEffect(() => {
-    AsyncStorage.getItem(SAVE_KEY)
-      .then((t) => {
-        if (!t) return;
-        const a = { ...EMPTY_ANSWERS, ...JSON.parse(t) };
-        setAnswers(a);
-        if (a.ageGroup) setAgeFilter(a.ageGroup); // Places starts filtered to your age
-      })
-      .catch(() => {});
-    AsyncStorage.getItem(PROFILE_KEY)
-      .then((t) => t && setProfile({ ...EMPTY_PROFILE, ...JSON.parse(t) }))
-      .catch(() => {});
-  }, []);
-
-  function saveProfile(next) {
-    setProfile(next);
-    // The nickname also goes into the checklist, so the AI can say "Nice choices, Sky!"
-    updateAnswers({ ...answers, nickname: next.nickname });
-    AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(next)).catch(() => {});
-  }
-
   function updateAnswers(next) {
     setAnswers(next);
     AsyncStorage.setItem(SAVE_KEY, JSON.stringify(next)).catch(() => {});
   }
 
-  const stack = stacks[tab];
+  // ---------- the first page (and editing it later) ----------
+  async function finishWelcome(p) {
+    setWelcomeBusy(true);
+    setWelcomeProblem(null);
+    const r = await accountCall('setup', { role: p.role, nickname: p.nickname, ageGroup: p.ageGroup });
+    setWelcomeBusy(false);
+    // A rule problem (like a nickname that isn't allowed): stay and show it.
+    if (r.status === 'error') return setWelcomeProblem(r.message);
+    setAccountStatus(r);
+    if (r.status === 'ok') {
+      setAccount(r.account);
+      setBan(r.ban || null);
+    }
+    const roleChanged = p.role !== profile.role;
+    setProfile(p);
+    AsyncStorage.setItem(PROFILE_KEY, JSON.stringify(p)).catch(() => {});
+    updateAnswers({ ...answers, nickname: p.nickname, ageGroup: p.ageGroup || answers.ageGroup });
+    if (p.ageGroup) setAgeFilter(p.ageGroup);
+    if (roleChanged || phase !== 'app') {
+      const tabs = TABS_FOR[p.role];
+      setStacks(freshStacks(tabs));
+      setTab(tabs[0].id);
+      setListings({ status: 'loading', listings: [] });
+      setPosts({ status: 'loading', listings: [] });
+    }
+    direction.current = 'tab';
+    setEditing(null);
+    setPhase('app');
+    success();
+  }
+
+  async function deleteAccount() {
+    await accountCall('delete');
+    await AsyncStorage.multiRemove([PROFILE_KEY, SAVE_KEY]).catch(() => {});
+    setAccount(null);
+    setProfile(EMPTY_PROFILE);
+    setAnswers(EMPTY_ANSWERS);
+    setEditing(null);
+    setPhase('welcome');
+  }
+
+  // ---------- navigation ----------
+  const TAB_FOR_ROOT = Object.fromEntries(TABS.map((x) => [x.root, x.id]));
+  const stack = stacks[tab] || [{ name: TABS[0].root }];
   const top = stack[stack.length - 1];
 
   function selectTab(id) {
     direction.current = 'tab';
-    if (id === tab) {
-      // Tapping the tab you're on goes back to its first screen, like real apps.
-      setStacks((st) => ({ ...st, [id]: st[id].slice(0, 1) }));
-    } else {
-      setTab(id);
-    }
+    if (id === tab) setStacks((st) => ({ ...st, [id]: st[id].slice(0, 1) }));
+    else setTab(id);
   }
-
-  // A button that opens a tab's main screen goes straight to it (the tab bar
-  // itself remembers where you were). Anything else opens on top.
+  // A tab's main screen opens that tab. Anything else opens on top of this tab.
   function go(name, params = {}) {
     const rootTab = TAB_FOR_ROOT[name];
     if (rootTab) {
@@ -194,176 +304,240 @@ export default function App() {
     direction.current = 'forward';
     setStacks((st) => ({ ...st, [tab]: [...st[tab], { name, ...params }] }));
   }
-
   function goBack() {
     direction.current = 'back';
     setStacks((st) => ({ ...st, [tab]: st[tab].length > 1 ? st[tab].slice(0, -1) : st[tab] }));
   }
 
-  // Android back button: back within the tab, then back to Home.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (phase !== 'app') return false;
-      if (editingProfile) {
-        setEditingProfile(false);
+      if (editing) {
+        setEditing(null);
         return true;
       }
       if (stack.length > 1) {
         goBack();
         return true;
       }
-      if (tab !== 'home') {
-        selectTab('home');
+      if (tab !== TABS[0].id) {
+        selectTab(TABS[0].id);
         return true;
       }
       return false;
     });
     return () => sub.remove();
-  }, [phase, editingProfile, stack.length, tab]);
+  }, [phase, editing, stack.length, tab, role]);
 
-  const openPlace = (id) => go('place', { placeId: id });
-  const openRealPlace = (place) => go('real-place', { place });
   const backIfAny = stack.length > 1 ? goBack : undefined;
+  const onAccount = (a) => a && setAccount(a);
+  const sponsorPostsUpdated = (r) => (r && r.status === 'ok' && r.listings ? setPosts(r) : loadPosts());
 
-  let screen;
+  // ---------- which screen ----------
+  function screenFor(top) {
+    switch (top.name) {
+      case 'checklist':
+        return (
+          <ChecklistScreen
+            answers={answers}
+            setAnswers={updateAnswers}
+            goBack={backIfAny}
+            onResults={(r) => {
+              if (answers.ageGroup) setAgeFilter(answers.ageGroup);
+              if (['unavailable', 'unavailable_online'].includes(nearby.status)) setNearbyTry((n) => n + 1);
+              success();
+              setResult(r);
+              go('results');
+            }}
+          />
+        );
+      case 'results':
+        return result ? <ResultsScreen result={result} location={profile.location} nearby={nearbyView} openPlace={(id) => go('place', { placeId: id })} go={go} goBack={goBack} /> : null;
+      case 'browse':
+        return (
+          <BrowseScreen
+            location={profile.location}
+            nearby={nearbyView}
+            openPlace={(id) => go('place', { placeId: id })}
+            goBack={backIfAny}
+            ageFilter={ageFilter}
+            setAgeFilter={setAgeFilter}
+            role={role}
+            listings={listings}
+            openListing={(l) => go('listing', { listing: l })}
+            radius={settings.radius}
+          />
+        );
+      case 'place':
+        return (
+          <PlaceScreen
+            placeId={top.placeId}
+            location={profile.location}
+            nearby={nearbyView}
+            go={go}
+            goBack={goBack}
+            openRealPlace={(place) => go('real-place', { place })}
+            summaries={summaries}
+            savedKeys={savedKeys}
+          />
+        );
+      case 'real-place':
+        return (
+          <RealPlaceScreen
+            place={top.place}
+            summary={summaries[top.place.key]}
+            myRating={myRatings[top.place.key]}
+            onRated={rated}
+            isFavorite={savedKeys.has(top.place.key)}
+            onToggleFavorite={toggleFavorite}
+            onAddEvent={addEvent}
+            onReported={hidePlace}
+            goBack={goBack}
+          />
+        );
+      case 'saved':
+        return (
+          <SavedScreen
+            favorites={favorites.filter((f) => !isHidden(f.key))}
+            events={events}
+            openRealPlace={(place) => go('real-place', { place })}
+            onRemoveFavorite={toggleFavorite}
+            onRemoveEvent={removeEvent}
+            goBack={backIfAny}
+          />
+        );
+      case 'safety':
+        return <SafetyScreen location={profile.location} goBack={backIfAny} />;
+      case 'listing':
+        return <ListingScreen listing={top.listing} role={role} goBack={goBack} go={go} onChanged={() => Promise.all([loadListings(), refreshAccount()])} />;
+      case 'inbox':
+        return <InboxScreen onSeen={() => setAccount((a) => (a ? { ...a, unread: 0 } : a))} />;
+      case 'profile':
+        return <ProfileScreen account={account} accountStatus={accountStatus} profile={profile} role={role} go={go} refresh={refreshAll} />;
+      case 'edit-profile':
+        return account ? <EditProfileScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
+      case 'frames':
+        return account ? <FramesScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
+      case 'log-hours':
+        return (
+          <LogHoursScreen
+            listingId={top.listingId}
+            goBack={goBack}
+            go={go}
+            onAccount={(a) => {
+              onAccount(a);
+              loadListings();
+            }}
+          />
+        );
+      case 'settings':
+        return (
+          <SettingsScreen
+            settings={settings}
+            setSettings={setSettings}
+            account={account}
+            role={role}
+            goBack={goBack}
+            onHideRating={async (v) => {
+              setAccount((a) => (a ? { ...a, hideRating: v } : a));
+              const r = await accountCall('profile', { hideRating: v });
+              if (r.status === 'ok') setAccount(r.account);
+            }}
+            editBasics={() => setEditing('basics')}
+            switchRole={() => setEditing('role')}
+            deleteAccount={deleteAccount}
+          />
+        );
+      case 'public-profile':
+        return <PublicProfileScreen person={top.person} goBack={goBack} />;
+      // Sponsors
+      case 'posts':
+        return <SponsorPostsScreen account={account} posts={posts} reload={loadPosts} go={go} />;
+      case 'new-post':
+        return (
+          <NewPostScreen
+            goBack={backIfAny}
+            onPosted={() => {
+              success();
+              loadPosts();
+              refreshAccount();
+              go('posts');
+            }}
+            onBanned={(r) => setBan(r.ban)}
+          />
+        );
+      case 'volunteers':
+        return <VolunteersScreen posts={posts} reload={loadPosts} onPosts={sponsorPostsUpdated} go={go} />;
+      case 'post-detail':
+        return <PostDetailScreen listing={(posts.listings || []).find((l) => l.id === top.listingId)} goBack={goBack} go={go} onPosts={sponsorPostsUpdated} />;
+      default:
+        return (
+          <HomeScreen
+            go={go}
+            profile={profile}
+            nearby={nearbyView}
+            events={events}
+            account={account}
+            role={role}
+            listings={listings}
+            reloadListings={() => Promise.all([loadListings(), refreshAccount()])}
+            editProfile={() => setEditing('basics')}
+          />
+        );
+    }
+  }
+
+  let screen = null;
   let showTabs = false;
-  if (phase === 'cover') {
-    screen = <CoverScreen onStart={() => setPhase('welcome')} />;
-  } else if (phase === 'welcome' || editingProfile) {
+  if (!ready) screen = <View style={{ flex: 1, backgroundColor: C.brand }} />;
+  else if (phase === 'cover')
     screen = (
-      <WelcomeScreen
-        profile={profile}
-        onDone={(p) => {
-          saveProfile(p);
-          direction.current = 'tab';
-          setEditingProfile(false);
-          setPhase('app');
+      <CoverScreen
+        onStart={() => {
+          direction.current = 'up';
+          // Already set up on this device? Go straight in.
+          setPhase(profile.role && profile.nickname && profile.location ? 'app' : 'welcome');
         }}
       />
     );
-  } else {
+  else if (phase === 'welcome' || editing)
+    screen = <WelcomeScreen profile={editing === 'role' ? { ...profile, role: '' } : profile} onDone={finishWelcome} saving={welcomeBusy} problem={welcomeProblem} />;
+  else if (ban) screen = <BanScreen ban={ban} />;
+  else {
     showTabs = true;
-    if (top.name === 'checklist')
-      screen = (
-        <ChecklistScreen
-          answers={answers}
-          setAnswers={updateAnswers}
-          goBack={backIfAny}
-          onResults={(r) => {
-            if (answers.ageGroup) setAgeFilter(answers.ageGroup);
-            if (nearby.status === 'unavailable' || nearby.status === 'unavailable_online') setNearbyTry((n) => n + 1);
-            success();
-            setResult(r);
-            go('results');
-          }}
-        />
-      );
-    else if (top.name === 'results' && result)
-      screen = <ResultsScreen result={result} location={profile.location} nearby={nearbyView} openPlace={openPlace} go={go} goBack={goBack} />;
-    else if (top.name === 'browse')
-      screen = (
-        <BrowseScreen
-          location={profile.location}
-          nearby={nearbyView}
-          openPlace={openPlace}
-          goBack={backIfAny}
-          ageFilter={ageFilter}
-          setAgeFilter={setAgeFilter}
-        />
-      );
-    else if (top.name === 'place')
-      screen = (
-        <PlaceScreen
-          placeId={top.placeId}
-          location={profile.location}
-          nearby={nearbyView}
-          go={go}
-          goBack={goBack}
-          openRealPlace={openRealPlace}
-          summaries={summaries}
-          savedKeys={savedKeys}
-        />
-      );
-    else if (top.name === 'real-place')
-      screen = (
-        <RealPlaceScreen
-          place={top.place}
-          summary={summaries[top.place.key]}
-          myRating={myRatings[top.place.key]}
-          onRated={rated}
-          isFavorite={savedKeys.has(top.place.key)}
-          onToggleFavorite={toggleFavorite}
-          onAddEvent={addEvent}
-          onReported={hidePlace}
-          goBack={goBack}
-        />
-      );
-    else if (top.name === 'saved')
-      screen = (
-        <SavedScreen
-          favorites={favorites.filter((f) => !isHidden(f.key))}
-          events={events}
-          openRealPlace={openRealPlace}
-          onRemoveFavorite={toggleFavorite}
-          onRemoveEvent={removeEvent}
-        />
-      );
-    else if (top.name === 'safety') screen = <SafetyScreen location={profile.location} goBack={backIfAny} />;
-    else
-      screen = (
-        <HomeScreen
-          go={go}
-          profile={profile}
-          nearby={nearbyView}
-          events={events}
-          editProfile={() => setEditingProfile(true)}
-        />
-      );
+    screen = screenFor(top);
   }
 
-  // A new key each time the screen changes, so it slides or fades in.
-  const screenKey = `${phase}|${editingProfile}|${tab}|${stack.length}|${top.name}|${top.placeId || ''}|${top.place?.key || ''}`;
+  // A new key when the screen (or the colors / language) changes, so it animates in.
+  const screenKey = `${phase}|${editing}|${tab}|${stack.length}|${top.name}|${top.placeId || top.listingId || ''}|${top.place?.key || top.listing?.id || ''}|${settings.theme}|${settings.language}`;
+  const tabs = TABS.map((x) => ({ ...x, label: t(x.label), badge: x.id === 'inbox' && account ? account.unread : 0 }));
+  const dark = Boolean(C.dark);
+  const edge = phase === 'cover' || !ready ? C.grad[0] : C.bg;
 
   const app = (
-    <SafeAreaView style={{ flex: 1, backgroundColor: phase === 'cover' ? C.brand : C.bg }} edges={['top', 'left', 'right']}>
-      <StatusBar style={phase === 'cover' ? 'light' : 'dark'} />
-      <View style={{ flex: 1 }}>
+    <SafeAreaView key={`${settings.theme}|${settings.language}`} style={{ flex: 1, backgroundColor: edge }} edges={['top', 'left', 'right']}>
+      <StatusBar style={phase === 'cover' || dark ? 'light' : 'dark'} />
+      <View style={{ flex: 1, backgroundColor: C.bg }}>
         <ScreenTransition key={screenKey} direction={direction.current}>
           {screen}
         </ScreenTransition>
       </View>
-      {showTabs ? <TabBar tabs={TABS} active={tab} onSelect={selectTab} /> : <BottomInset color={phase === 'cover' ? C.brand : C.bg} />}
+      {showTabs ? <TabBar tabs={tabs} active={tab} onSelect={selectTab} /> : <BottomInset color={phase === 'cover' ? C.grad[2] : C.bg} />}
     </SafeAreaView>
   );
 
-  return (
-    <SafeAreaProvider>{Platform.OS === 'web' ? <PhoneFrame>{app}</PhoneFrame> : app}</SafeAreaProvider>
-  );
+  return <SafeAreaProvider>{Platform.OS === 'web' ? <PhoneFrame>{app}</PhoneFrame> : app}</SafeAreaProvider>;
 }
 
-// Fills the phone's bottom edge when there's no tab bar.
 function BottomInset({ color }) {
   return <SafeAreaView edges={['bottom']} style={{ backgroundColor: color }} />;
 }
 
-// Web only: show the app inside a phone-sized frame (400px wide, full window
-// height, centered on a plain background). Expo Go never uses this.
+// Web only: show the app inside a phone-sized frame (400px wide).
 function PhoneFrame({ children }) {
   return (
-    <View style={{ flex: 1, height: '100%', backgroundColor: '#E6EAEF', alignItems: 'center' }}>
-      <View
-        style={{
-          flex: 1,
-          width: '100%',
-          maxWidth: 400,
-          height: '100%',
-          overflow: 'hidden',
-          backgroundColor: C.bg,
-          boxShadow: '0 0 40px rgba(15, 27, 45, 0.14)',
-        }}
-      >
-        {children}
-      </View>
+    <View style={{ flex: 1, height: '100%', backgroundColor: C.dark ? '#08090C' : '#EDE6E0', alignItems: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 400, height: '100%', overflow: 'hidden', backgroundColor: C.bg, boxShadow: '0 0 40px rgba(31, 25, 21, 0.16)' }}>{children}</View>
     </View>
   );
 }

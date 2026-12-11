@@ -4,12 +4,13 @@ import { C, Header, Icon, IconText, IconTile, KIND_ICONS, SectionTitle, s } from
 import { tap } from '../feel';
 import { formatWhen, googleCalendarUrl, downloadIcs, upcoming } from '../reminders';
 import { Platform } from 'react-native';
+import { t } from '../i18n';
 
-export default function SavedScreen({ favorites, events, openRealPlace, onRemoveFavorite, onRemoveEvent }) {
+export default function SavedScreen({ favorites, events, openRealPlace, onRemoveFavorite, onRemoveEvent, goBack }) {
   const soon = upcoming(events);
   return (
     <View style={s.screen}>
-      <Header title="Saved" subtitle="Your places and volunteer days, kept on this device." />
+      <Header title={t('Saved')} subtitle={t('Your places and volunteer days, kept on this device.')} onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
         <View style={{ marginTop: -18 }}>
           <SectionTitle>My volunteer days</SectionTitle>

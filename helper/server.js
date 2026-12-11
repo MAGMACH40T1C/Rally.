@@ -13,6 +13,7 @@ const { answerWithKey, readModel } = require('../ai/rallyAI');
 const { findNearby } = require('../lib/nearby');
 const { checkVolunteerPages } = require('../lib/volunteer');
 const community = require('../lib/community');
+const accounts = require('../lib/accounts');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = 3001;
@@ -61,12 +62,12 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-function readBody(req) {
+function readBody(req, max = 20000) {
   return new Promise((resolve, reject) => {
     let data = '';
     req.on('data', (c) => {
       data += c;
-      if (data.length > 20000) reject(new Error('too big'));
+      if (data.length > max) reject(new Error('too big'));
     });
     req.on('end', () => resolve(data));
     req.on('error', reject);
@@ -90,6 +91,19 @@ const server = http.createServer(async (req, res) => {
       return send(res, 502, { status: 'unavailable' });
     }
   }
+  if (req.method === 'POST' && (req.url === '/account' || req.url === '/api/account')) {
+    try {
+      loadKeygenSettings(); // the safety checks use getKey()
+      const answer = await accounts.handle(JSON.parse(await readBody(req, 3000000)));
+      if (answer.fix) report(`Key service problem: ${answer.message} | fix: ${answer.fix}`);
+      if (answer.log) report(`Account problem: ${answer.log}`);
+      const { fix, log, ...forScreen } = answer;
+      return send(res, 200, forScreen);
+    } catch (e) {
+      report(`Account problem: ${e.message}`);
+      return send(res, 502, { status: 'unavailable' });
+    }
+  }
   if (req.method === 'POST' && (req.url === '/volunteer-check' || req.url === '/api/volunteer-check')) {
     try {
       const body = JSON.parse(await readBody(req));
@@ -101,7 +115,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'POST' && (req.url === '/nearby' || req.url === '/api/nearby')) {
     try {
       const body = JSON.parse(await readBody(req));
-      const answer = await findNearby(body.location, { check: checkVolunteerPages });
+      const answer = await findNearby(body.location, { check: checkVolunteerPages, radius: body.radius });
       report(`Nearby search: ${answer.status}${answer.area ? ` (${answer.area})` : ''}.`);
       return send(res, 200, answer);
     } catch (e) {

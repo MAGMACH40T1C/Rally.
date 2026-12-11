@@ -67,7 +67,7 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 - Map data © OpenStreetMap contributors (shown in the app).
 
 ## App look and feel (added)
-- Bottom tab bar: Home, Match, Places, Safety. Each tab remembers its own screens; tapping the tab you're on goes back to its first screen. Buttons like "Start matching" open that tab's first screen.
+- Bottom tab bar (Version 1): Home, Match, Places, Safety. (Version 2 gives each kind of person their own tabs — see below.) Each tab remembers its own screens; tapping the tab you're on goes back to its first screen. Buttons like "Start matching" open that tab's first screen.
 - Home: greeting, "Start matching" card, and "Near you" (real nearby places, confirmed volunteer pages first).
 - App icon (white "R." with an orange dot on purple), Android adaptive icon, splash screen and favicon in `assets/`.
 - Smooth screen changes (slide forward/back, fade between tabs), buttons that shrink a little when pressed, a gentle vibration on phones (`expo-haptics`, in `src/feel.js`), and spinners while loading.
@@ -90,7 +90,7 @@ Shared ratings and reports need a database. On your computer they're saved in `c
 Until then, the live site says "Ratings and reports aren't switched on yet". Save, share, reminders and the age filter work without it.
 
 ## Look (updated)
-- Slogan: "Find your crew. Change your community." (cover screen and Home).
+- Slogan (old): "Find your crew. Change your community." — replaced in Version 2.
 - Colors: deep teal #0E6B68 (main), navy text #0F1B2D on light gray #F4F6F8, amber stars #F2A93B, rust #B5471B for warnings/reports. All colors live in `src/ui.js` (C).
 - Icons: Ionicons from `@expo/vector-icons` instead of emojis (tab bar, buttons, places, safety tips). Icons for each kind of place: KIND_ICONS in `src/ui.js`.
 - App icon: white "R." with an amber dot on teal.
@@ -100,10 +100,47 @@ Until then, the live site says "Ratings and reports aren't switched on yet". Sav
 - `lib/volunteer.js` finds the place's volunteer page, then follows it to the actual "Apply" / "Sign up" / "Register" page when there is one (same website or a known volunteer sign-up service), skipping Donate, Jobs, Newsletter and similar links. If the page doesn't open, no link is shown.
 - Sharing and calendar events also use only the sign-up link.
 
+## Version 2: accounts, sponsors, hours and levels (added 2026-12-10)
+**Three kinds of people.** The first page now asks "I am a..." Student / Adult / Sponsor (students also pick 11–12, 13–14 or 15–17), plus nickname and ZIP or City, ST. Each kind gets its own bottom tabs:
+- Student: Home, Match, Places, Inbox, Profile (Saved and Safety tips are in Profile). Sees places and sponsor posts for ages up to 17 that fit their age group.
+- Adult: Home, Places, Saved, Inbox, Profile. Sees sponsor posts that allow 18+, and every kind of trusted place (no age filter).
+- Sponsor: My posts, Post, Volunteers, Inbox, Profile.
+Change it later in Settings → Switch account type.
+
+**Sponsor posts** (`lib/accounts.js` → createPost). Sponsors fill in: name, organization, what volunteers do, category, address, age range (11–99, 99 = "and older"), hours range (0.5–12), date (next 60 days in the app, up to a year on the server), time, number of volunteers, what to bring, and "an adult supervisor will be on site" (required if under-18s can come). Before posting:
+1. Word rules: no phone numbers, emails, links, social media or "contact me" in the text.
+2. The address must be found on the map (Nominatim). Not found → "check the address" (no ban). A home (house/apartment) → refused (no ban).
+3. Danger check: the map's label for the place (bars, clubs, casinos, liquor/vape/weapon shops, shooting ranges, industrial/construction/military sites, ruins…), then OpenAI's safety check on the text, then the AI (model from this file) decides if the place or activity is dangerous for the ages listed.
+4. Dangerous → the post is thrown away, the sponsor is banned for 14 days, their other posts are hidden, an Inbox message is sent, and the app shows "You were banned for 2 weeks for falsely using the app." with the reason and days left.
+5. Safe → posted for everyone in the age range within their search radius. If the AI can't be reached, nothing is posted ("try again").
+People can report a post; 2 reports hide it.
+
+**Profiles.** Public: nickname, picture, level (and level frame), tag, bio (500 characters) and rating (unless hidden). Never the ZIP, city or age. Bios pass word rules + OpenAI's safety check. Profile pictures: a warning pops up first ("should NOT be you or any real person… pets, drawings, nature, things you like"); the picture is shrunk to 256 px on the device, then OpenAI's picture safety check and an AI "is this a real person?" check run. 12 built-in pictures are there too.
+
+**Hours tracker.** Hours only count two ways:
+- Scan a filled-out, signed SSL/hours sheet (camera or photos). The AI checks it's a real hours sheet, filled in and signed, and reads the hours. The picture is NOT kept. The same sheet can't be used twice (same picture, or same organization + date + hours). Hours are capped to the place's range (sponsor posts: their range; trusted kinds: `hoursMin`/`hoursMax` in places.json, "Other": 4).
+- The sponsor confirms hours (within the post's range) on or after the event day.
+
+**Levels and frames** (`lib/progress.js`). Level 1 = 0 h (no frame), 2 = 5 h bronze, 3 = 10 h silver, 4 = 20 h gold, then 35, 50, 75, 100, 130, 165, 200, 250, 300, 375, 450, 550, 650, 775, 900 and Level 20 = 1000 h. Frames get fancier: double rings, stars, rose gold, platinum, emerald, sapphire, ruby, gems, glows, a crown, diamonds, spinning prism rings, an orbiting star (Cosmic) and a golden laurel (Legendary). The level shows next to the name for everyone.
+
+**Achievements** give tags and some give special frames: First Steps (1 h), Helping Hand (10 h), Community Champ (25 h, Sunburst frame), Super Rally (50 h, Rally Flame frame), Century Club (100 h, Century frame), Hometown Hero (250 h), Rally Legend (500 h, Legend frame), Explorer (3 places), Variety Pack (3 kinds), Paper Trail (5 sheets), Five-Star Volunteer (a 5-star rating, Starlight frame), Trusted Helper (3 sponsor confirmations). Pick your tag and frame in Profile → Frames & tags.
+
+**Mutual ratings.** Sponsors rate each volunteer 1–5 stars (once per post). It goes to the volunteer's Inbox and their overall rating. Volunteers can rate the event back after their hours are added; that goes to the sponsor's rating. Settings → Hide my rating makes it private.
+
+**Inbox.** Only messages from Rally. (welcome, sign-ups, hours added, ratings, level-ups, achievements, bans). No messages between people. The tab shows a red number for new messages.
+
+**Settings** (Profile → gear). Color scheme: Sunset (red, orange, yellow — default), Teal, Ocean, Grape, Forest, Midnight (dark). Language: English / Español (the app's screens and the AI's match answers; `src/data/es.js`). Search radius: 3, 5, 8, 10, 15 or 20 miles (places and sponsor posts). Reduce motion, Vibration, Reminders, Hide my rating, Nickname & area, Switch account type, Delete my account. Settings are saved on the device only.
+
+**Look.** New slogan "Track your hours. Build your profile. Share your impact." (cover and Home). Red → orange → yellow gradients, new Sunset app icon, springy screen changes, items that fade in one after another, counting-up hours, pull-to-refresh.
+
+**Where it's saved.** Accounts, posts, sign-ups, hours, inbox and bans are in the same database as ratings (Upstash online, `community-data.json` on your computer). A person is only known by a random code made on their device. The online part is `api/account.js`; the computer helper answers `/account`. **Accounts need Upstash connected in Vercel** (steps above) — until then the live site says accounts aren't turned on yet.
+
+**Tested** (with stand-ins for OpenAI, MindDo and the maps, since the build computer can't reach them): all three roles end to end in a browser (34 checks: tabs, posting, home address refused, dangerous post → 2-week ban that stays after reopening, sign-up, picture warning + upload, bio rules, sheet scan + reuse blocked, sponsor confirm + 5 stars → Inbox, Level 2, mutual rating, hidden rating, colors, Spanish), plus server tests for every rule. Web and Android builds work.
+
 ## What's next
+- Connect Upstash in Vercel so accounts work on the live site (steps above).
+- Try the AI checks with real pictures (hours sheets, profile pictures) and real sponsor posts.
 - Test with real students and fix anything confusing.
-- Put the web version online with Vercel (steps above).
-- Pick features from "Maybe Later".
 
 ## Maybe Later
 - The user can view the location of volunteer sites on a map.

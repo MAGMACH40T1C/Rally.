@@ -17,6 +17,10 @@
     },
     "api/community.js": {
       "maxDuration": 30
+    },
+    "api/account.js": {
+      "includeFiles": "{BRIEF.md,NOTES.md,src/data/places.json,ai/**}",
+      "maxDuration": 60
     }
   },
   "rewrites": [

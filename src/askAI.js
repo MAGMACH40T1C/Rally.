@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { PLACES, getPlace } from './data/places';
 import { AGE_GROUPS, describeAnswers } from './data/checklist';
+import { language } from './i18n';
 
 const HELPER_PORT = 3001;
 
@@ -55,7 +56,7 @@ export async function findMatches(answers) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
-      body: JSON.stringify({ ageGroup: answers.ageGroup, checklist: describeAnswers(answers) }),
+      body: JSON.stringify({ ageGroup: answers.ageGroup, checklist: describeAnswers(answers), language: language() }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {

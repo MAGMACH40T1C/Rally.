@@ -19,7 +19,7 @@ module.exports = async function handler(req, res) {
   if (tooMany(ip)) return res.status(429).json({ status: 'busy' });
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    return res.status(200).json(await findNearby(body && body.location, { check: checkVolunteerPages }));
+    return res.status(200).json(await findNearby(body && body.location, { check: checkVolunteerPages, radius: body && body.radius }));
   } catch (e) {
     console.log('Nearby search problem:', e.message);
     return res.status(502).json({ status: 'unavailable', reason: String(e.message).slice(0, 300) });

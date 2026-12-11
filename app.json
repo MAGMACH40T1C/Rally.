@@ -2,7 +2,7 @@
   "expo": {
     "name": "Rally.",
     "slug": "rally",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0E6B68",
+        "backgroundColor": "#F07A2A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -21,14 +21,23 @@
       "favicon": "./assets/favicon.png",
       "name": "Rally.",
       "shortName": "Rally.",
-      "themeColor": "#0E6B68",
-      "backgroundColor": "#F4F6F8"
+      "themeColor": "#E14D2A",
+      "backgroundColor": "#FBF7F3"
     },
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0E6B68"
+      "backgroundColor": "#F07A2A"
     },
-    "backgroundColor": "#F4F6F8"
+    "backgroundColor": "#FBF7F3",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Rally. uses your photos to pick a profile picture or an hours sheet.",
+          "cameraPermission": "Rally. uses the camera to scan your signed volunteer hours sheet."
+        }
+      ]
+    ]
   }
 }

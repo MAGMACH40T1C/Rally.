@@ -6,7 +6,7 @@
 import { isOnline, serverUrl } from './askAI';
 import { searchNearby, applyVolunteerChecks, websitesIn } from '../lib/nearby';
 
-async function askServer(location) {
+async function askServer(location, radius) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 40000);
   try {
@@ -14,7 +14,7 @@ async function askServer(location) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,
-      body: JSON.stringify({ location: { kind: location.kind, label: location.label } }),
+      body: JSON.stringify({ location: { kind: location.kind, label: location.label }, radius }),
     });
     // 404 = an old helper that doesn't know the nearby search yet.
     if (res.status === 404 && !isOnline()) return { status: 'old_helper' };
@@ -42,15 +42,15 @@ async function checkWebsites(websites) {
   }
 }
 
-export async function fetchNearby(location) {
+export async function fetchNearby(location, radius) {
   if (!location) return { status: 'none' };
-  const fromServer = await askServer(location);
+  const fromServer = await askServer(location, radius);
   if (['ok', 'not_found', 'bad_location', 'busy'].includes(fromServer.status)) return fromServer;
 
   // Backup: search straight from this device, then ask the server to check
   // the places' websites for volunteer pages (browsers can't read other sites).
   try {
-    const direct = await searchNearby({ kind: location.kind, label: location.label });
+    const direct = await searchNearby({ kind: location.kind, label: location.label }, radius);
     if (direct && direct.status === 'ok') return applyVolunteerChecks(direct, await checkWebsites(websitesIn(direct)));
     if (direct && direct.status) return direct;
   } catch {}

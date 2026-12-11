@@ -100,7 +100,7 @@ async function findMatches(body, key) {
         model: readModel(),
         response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: systemInstructions() },
+          { role: 'system', content: systemInstructions() + (body && body.language === 'es' ? '\n\nWrite "intro", every "why" and "tip" in Spanish (español), simple words for kids.' : '') },
           { role: 'user', content: JSON.stringify({ checklist, places }) },
         ],
       }),
