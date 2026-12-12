@@ -183,7 +183,16 @@ export default function HomeScreen({ go, profile, nearby, events, editProfile, a
         {t('From sponsors near you')}
       </SectionTitle>
       {listings.status === 'loading' ? <Spinner label={t('Loading...')} /> : null}
-      {listings.status === 'ok' && !posts.length ? <IconText icon="megaphone-outline" text={t('No sponsor posts for your age nearby yet. Try a bigger search radius in Settings.')} /> : null}
+      {listings.status === 'ok' && !posts.length ? (
+        <PressCard onPress={() => go('settings')} label={t('Try a bigger radius')} style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <IconTile name="megaphone-outline" />
+          <View style={{ flex: 1, marginLeft: 12 }}>
+            <Text style={{ fontWeight: '800', color: C.ink, fontSize: 15 }}>{t('No posts near you yet')}</Text>
+            <Text style={{ color: C.soft, fontSize: 13, marginTop: 2 }}>{t('Try a bigger search radius in Settings — or check the trusted places below.')}</Text>
+          </View>
+          <Icon name="chevron-forward" size={18} color={C.faint} />
+        </PressCard>
+      ) : null}
       {listings.status !== 'loading' && listings.status !== 'ok' && listings.message ? <IconText icon="cloud-offline-outline" text={listings.message} /> : null}
       {posts.slice(0, 3).map((l, i) => (
         <ListingCard key={l.id} l={l} index={i} onPress={() => go('listing', { listing: l })} />

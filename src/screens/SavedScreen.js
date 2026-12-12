@@ -13,10 +13,16 @@ export default function SavedScreen({ favorites, events, openRealPlace, onRemove
       <Header title={t('Saved')} subtitle={t('Your places and volunteer days, kept on this device.')} onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad}>
         <View style={{ marginTop: -18 }}>
-          <SectionTitle>My volunteer days</SectionTitle>
+          <SectionTitle>{t('My volunteer days')}</SectionTitle>
         </View>
         {soon.length === 0 ? (
-          <IconText icon="calendar-outline" text="Signed up somewhere? Open the place and tap “Add day” to get reminders." />
+          <View style={[s.card, { flexDirection: 'row', alignItems: 'center' }]}>
+            <IconTile name="calendar-outline" />
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={{ fontWeight: '800', color: C.ink, fontSize: 15 }}>{t('No volunteer days yet')}</Text>
+              <Text style={{ color: C.soft, fontSize: 13, marginTop: 2 }}>{t('Signed up somewhere? Open the place and tap “Add day” to get reminders.')}</Text>
+            </View>
+          </View>
         ) : null}
         {soon.map((e) => (
           <View key={e.id} style={s.card}>
@@ -30,8 +36,16 @@ export default function SavedScreen({ favorites, events, openRealPlace, onRemove
           </View>
         ))}
 
-        <SectionTitle>Saved places</SectionTitle>
-        {favorites.length === 0 ? <IconText icon="heart-outline" text="Tap Save on any place to keep it here." /> : null}
+        <SectionTitle>{t('Saved places')}</SectionTitle>
+        {favorites.length === 0 ? (
+          <View style={[s.card, { flexDirection: 'row', alignItems: 'center' }]}>
+            <IconTile name="heart-outline" />
+            <View style={{ flex: 1, marginLeft: 12 }}>
+              <Text style={{ fontWeight: '800', color: C.ink, fontSize: 15 }}>{t('Nothing saved yet')}</Text>
+              <Text style={{ color: C.soft, fontSize: 13, marginTop: 2 }}>{t('Tap Save on any place you like and it shows up here.')}</Text>
+            </View>
+          </View>
+        ) : null}
         {favorites.map((p) => (
           <Pressable
             key={p.key}

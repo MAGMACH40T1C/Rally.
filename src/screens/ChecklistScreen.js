@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { Button, C, Chip, Header, IconText, s } from '../ui';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Button, C, Chip, Header, Icon, IconText, s } from '../ui';
 import { AGE_GROUPS, COMPANY, INTERESTS, SETTINGS, TIMES } from '../data/checklist';
+import { t } from '../i18n';
 import { findMatches } from '../askAI';
 
 export default function ChecklistScreen({ answers, setAnswers, onResults, goBack }) {
@@ -14,6 +15,10 @@ export default function ChecklistScreen({ answers, setAnswers, onResults, goBack
       [key]: answers[key].includes(id) ? answers[key].filter((x) => x !== id) : [...answers[key], id],
     });
   const pick = (key, id) => setAnswers({ ...answers, [key]: id });
+
+  // "Start over": clears the answers (keeps the nickname and age group).
+  const anyPicked = answers.interests.length || answers.setting || answers.company.length || answers.times.length;
+  const startOver = () => setAnswers({ ...answers, interests: [], setting: null, company: [], times: [] });
 
   const missing = !answers.ageGroup ? 'Pick your age.' : answers.interests.length === 0 ? 'Pick at least one thing you like.' : '';
   const canAsk = !thinking && !missing;
@@ -34,7 +39,19 @@ export default function ChecklistScreen({ answers, setAnswers, onResults, goBack
 
   return (
     <View style={s.screen}>
-      <Header title="Find my matches" subtitle="Answer 5 quick questions. The AI uses only these answers." onBack={goBack} />
+      <Header
+        title={t('Find my matches')}
+        subtitle={t('Answer 5 quick questions. The AI uses only these answers.')}
+        onBack={goBack}
+        right={
+          anyPicked ? (
+            <Pressable onPress={startOver} accessibilityRole="button" accessibilityLabel={t('Start over')} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: C.card, borderWidth: 1, borderColor: C.line, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}>
+              <Icon name="refresh" size={15} color={C.brand} style={{ marginRight: 4 }} />
+              <Text style={{ color: C.brand, fontWeight: '800', fontSize: 13 }}>{t('Start over')}</Text>
+            </Pressable>
+          ) : null
+        }
+      />
       <ScrollView contentContainerStyle={s.pad}>
 
         <Text style={[s.h2, { marginTop: 4 }]}>1. How old are you?</Text>

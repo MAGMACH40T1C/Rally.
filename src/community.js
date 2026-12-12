@@ -1,4 +1,5 @@
 // community.js — asks the server part for shared star ratings and sends reports.
+import { isOffline, offlineMessage } from './online';
 import { serverUrl } from './askAI';
 import { deviceId } from './mine';
 
@@ -19,6 +20,7 @@ async function call(action, body = {}) {
     if (data.status === 'error') return { ok: false, message: data.message || UNAVAILABLE };
     return { ok: false, message: UNAVAILABLE };
   } catch {
+    if (isOffline()) return { ok: false, message: offlineMessage() };
     return { ok: false, message: UNAVAILABLE };
   }
 }

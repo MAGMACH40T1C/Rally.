@@ -1,8 +1,8 @@
 // Screens for: signing in on a new device, saving your account with an email,
 // parent permission, verifying a sponsor's organization, reporting a sponsor,
 // help & support, and the privacy policy / terms.
-import { useState } from 'react';
-import { Linking, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, View } from 'react-native';
 import { Button, C, Empty, GradientCard, Header, Icon, IconText, Note, Row, s } from '../ui';
 import Logo from '../Logo';
 import { FadeIn, success, tap, warn } from '../feel';
@@ -571,6 +571,104 @@ export function PolicyGate({ onAgree }) {
           <Text style={{ color: C.soft, fontWeight: '700' }}>{t('Decline')}</Text>
         </Pressable>
       </View>
+    </View>
+  );
+}
+
+// ---------- share a link to your public profile ----------
+export function ShareProfileScreen({ account, goBack, onChanged }) {
+  const [url, setUrl] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const kid = account.role === 'student' && account.ageGroup === '11-12';
+
+  async function turn(on) {
+    setBusy(true);
+    setMsg(null);
+    const r = await accountCall('share-link', { on });
+    setBusy(false);
+    if (r.status === 'ok') {
+      setUrl(r.url);
+      onChanged && onChanged();
+      if (on) success();
+    } else {
+      warn();
+      setMsg({ tone: 'danger', text: okMessage(r) });
+    }
+  }
+  useEffect(() => {
+    if (account.shareOn && !kid) turn(true);
+  }, []);
+
+  async function share() {
+    const text = t('See my volunteering on Rally: {url}', { url });
+    try {
+      if (Platform.OS !== 'web') await Share.share({ message: text, url });
+      else if (navigator.share) await navigator.share({ title: 'Rally', text, url });
+      else {
+        await navigator.clipboard.writeText(url);
+        setMsg({ tone: 'good', text: t('Link copied!') });
+      }
+    } catch {
+      // canceled
+    }
+  }
+  async function copy() {
+    try {
+      if (Platform.OS === 'web') await navigator.clipboard.writeText(url);
+      else await Share.share({ message: url });
+      setMsg({ tone: 'good', text: t('Link copied!') });
+    } catch {
+      setMsg({ tone: 'danger', text: t('Couldn’t copy. Press and hold the link to copy it.') });
+    }
+  }
+
+  return (
+    <View style={s.screen}>
+      <Header title={t('Share my profile')} onBack={goBack} />
+      <ScrollView contentContainerStyle={s.pad}>
+        <FadeIn>
+          <GradientCard style={{ alignItems: 'center' }}>
+            <Icon name="share-social" size={30} color="#fff" />
+            <Text style={[s.heroTitle, { marginTop: 6, textAlign: 'center' }]}>{t('Show off your impact')}</Text>
+            <Text style={[s.heroText, { textAlign: 'center' }]}>{t('Get a web link to your public profile to share with friends, family or a teacher.')}</Text>
+          </GradientCard>
+        </FadeIn>
+        {kid ? (
+          <Note icon="lock-closed" text={t('Profile links are for ages 13 and up, to keep younger kids safe.')} />
+        ) : (
+          <FadeIn index={1}>
+            <View style={s.card}>
+              <Text style={{ fontWeight: '800', color: C.ink, marginBottom: 6 }}>{t('What people will see')}</Text>
+              {[
+                ['checkmark', t('Nickname, picture, level and frame')],
+                ['checkmark', t('Your tag, badges and bio')],
+                ['checkmark', account.hideRating ? t('Not your rating (it’s hidden)') : t('Your star rating')],
+                ['close', t('Never your hours history, age, ZIP code or city')],
+              ].map(([icon, text]) => (
+                <IconText key={text} icon={icon} text={text} color={C.ink} iconColor={icon === 'close' ? C.accent : C.green} style={{ marginBottom: 6 }} />
+              ))}
+            </View>
+            {msg ? <Note tone={msg.tone} icon={msg.tone === 'good' ? 'checkmark-circle' : 'alert-circle'} text={msg.text} /> : null}
+            {url ? (
+              <>
+                <View style={[s.card, { flexDirection: 'row', alignItems: 'center' }]}>
+                  <Icon name="link" size={18} color={C.brand} style={{ marginRight: 8 }} />
+                  <Text selectable style={{ flex: 1, color: C.ink, fontWeight: '700' }} numberOfLines={2} accessibilityLabel={t('Your profile link')}>
+                    {url}
+                  </Text>
+                </View>
+                <Button title={t('Share link')} icon="share-social" onPress={share} />
+                <Button title={t('Copy link')} kind="secondary" icon="copy-outline" onPress={copy} />
+                <Button title={t('Turn off my link')} kind="ghost" icon="eye-off-outline" onPress={() => turn(false)} loading={busy} disabled={busy} />
+                <Text style={[s.body, { fontSize: 12.5, marginTop: 6 }]}>{t('Turning it off makes the old link stop working right away.')}</Text>
+              </>
+            ) : (
+              <Button title={t('Make my profile link')} icon="link" onPress={() => turn(true)} loading={busy} disabled={busy} />
+            )}
+          </FadeIn>
+        )}
+      </ScrollView>
     </View>
   );
 }

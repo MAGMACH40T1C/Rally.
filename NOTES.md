@@ -174,6 +174,16 @@ Optional: `PUBLIC_URL` (like https://rally.vercel.app) if links in emails should
 ## Agree before starting (2026-12-12)
 Like other apps, the very first screen (before the cover) is **"Before you start"**: six short points about privacy and safety, then the full Privacy policy and Terms of use to read inside the app. You must scroll to the end of both, tick "I have read and agree… (if I'm under 18, I've read them with a parent or guardian)", and tap **Agree and continue**. "Decline" shows "You need to agree to use Rally" (with Read them again / email support). The agreed version is saved on the device and sent to the server when the account is set up (termsVersion + time). When the policy or terms change, change `POLICY_VERSION` in `src/data/legal.js` and everyone is asked to agree again. Settings → Privacy policy shows the date you agreed to.
 
+## Polish for launch (2026-12-12)
+- **Start over** on the Match checklist clears your answers (keeps nickname and age).
+- **Sponsor posts by date** (Places): All dates / Today / This weekend / Next 7 days, plus a 3-week day strip (a dot means a post that day).
+- **Friendlier empty screens**: "No posts near you yet" with a "Try a bigger radius" button (opens Settings), friendly cards on Home and Saved, "Nothing this weekend" with "Show all dates".
+- **3-screen tour** the first time (after agreeing): Find your place to help → Track hours. Level up. → Safe by design. Skip anytime. Settings → Help → Show the tour again.
+- **Accessibility**: decorative icons are hidden from screen readers, every button has a name (tabs say "Inbox, 2 new"), and text grows with the phone's text-size setting (tab labels stay readable).
+- **Offline**: a "You're offline" strip at the top, "You're offline. Check your Wi-Fi…" instead of errors, and "Back online" (everything refreshes) when the internet comes back. Uses @react-native-community/netinfo 12.0.1.
+- **Share my profile** (Profile → Share my profile): makes a web link `https://YOUR-SITE/p/abc123` showing nickname, picture, level, frame, tag, badges, bio and rating (unless hidden) — never hours, age, ZIP or city. Turn it off any time (the old link stops working). Not for ages 11–12.
+- **App Store / Google Play**: `store/LISTING.md` has the name, subtitle, description, keywords, privacy answers and review notes. Screenshots: `store/screenshots/iphone-6.7/` (1290×2796) and `store/screenshots/android-phone/` (1080×1920), plus `store/feature-graphic-1024x500.png` and `store/play-icon-512.png`. The app is now iPhone-only on Apple (`supportsTablet: false`), so no iPad screenshots are needed.
+
 ## What's next
 - Connect Upstash in Vercel so accounts work on the live site (steps above).
 - Add SMTP_USER + SMTP_PASS (Gmail app password) and GEOAPIFY_API_KEY in Vercel (Version 3 steps).

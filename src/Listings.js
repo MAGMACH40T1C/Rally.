@@ -15,6 +15,22 @@ export function localDay(offset = 0) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+// Date filters for sponsor posts: 'all', 'today', 'weekend', 'week', or a YYYY-MM-DD day.
+export function weekendDays() {
+  const d = new Date();
+  const dow = d.getDay(); // 0 = Sunday
+  if (dow === 0) return [localDay(0)];
+  const toSat = 6 - dow;
+  return [localDay(toSat), localDay(toSat + 1)];
+}
+export function matchesWhen(l, when) {
+  if (!when || when === 'all') return true;
+  if (when === 'today') return l.date === localDay(0);
+  if (when === 'weekend') return weekendDays().includes(l.date);
+  if (when === 'week') return l.date >= localDay(0) && l.date <= localDay(6);
+  return l.date === when;
+}
+
 export function niceDate(iso) {
   if (!iso) return '';
   const [y, m, d] = iso.split('-').map(Number);

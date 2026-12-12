@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { serverUrl } from './askAI';
 import { deviceId } from './mine';
 import { t } from './i18n';
+import { isOffline, offlineMessage } from './online';
 
 export const ACCOUNT_MESSAGES = {
   not_set_up: 'Accounts aren’t turned on yet: the Rally database isn’t connected. (Vercel → Storage → Upstash → Connect.)',
@@ -28,6 +29,7 @@ export async function accountCall(action, extra = {}, timeoutMs = 60000) {
     if (data.status === 'unavailable' && !data.message) return { ...data, message: t(ACCOUNT_MESSAGES.unavailable) };
     return data;
   } catch {
+    if (isOffline()) return { status: 'offline', message: offlineMessage() };
     return { status: 'unavailable', message: t(ACCOUNT_MESSAGES.unavailable) };
   } finally {
     clearTimeout(timer);

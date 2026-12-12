@@ -95,6 +95,18 @@ const server = http.createServer(async (req, res) => {
   }
   // Pages opened from emails: parent permission and support reviews.
   const pageUrl = new URL(req.url, 'http://localhost');
+  const shared = pageUrl.pathname.match(/^\/p\/([a-f0-9]{12})$/);
+  if (shared && req.method === 'GET') {
+    try {
+      const out = await pages.profilePage(shared[1]);
+      res.writeHead(out.status, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(out.html);
+    } catch (e) {
+      report(`Profile page problem: ${e.message}`);
+      res.writeHead(500, { 'Content-Type': 'text/plain' });
+      return res.end('Something went wrong.');
+    }
+  }
   if (['/api/consent', '/api/admin'].includes(pageUrl.pathname) && ['GET', 'POST'].includes(req.method)) {
     try {
       loadKeygenSettings();

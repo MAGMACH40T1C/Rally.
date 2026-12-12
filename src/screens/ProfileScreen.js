@@ -248,6 +248,7 @@ export default function ProfileScreen({ account, accountStatus, profile, go, ref
           <Text style={[s.section, { marginTop: 18, marginBottom: 10 }]}>{t('More')}</Text>
           <View style={s.group}>
             <Row icon="create-outline" title={t('Edit profile')} detail={t('Picture and bio')} onPress={() => go('edit-profile')} />
+            <Row icon="share-social-outline" title={t('Share my profile')} detail={a.shareOn ? t('Your link is on') : t('Get a link to show friends and family')} onPress={() => go('share-profile')} />
             <Row icon="shield-checkmark-outline" title={t('Save my account')} detail={a.emailMasked ? t('Saved with {email}', { email: a.emailMasked }) : t('Not saved yet')} onPress={() => go('save-account')} />
             {sponsor ? <Row icon="business-outline" title={t('Verify my organization')} detail={a.orgVerified ? `${t('Verified')} · ${a.orgDomain || a.orgName}` : t('Needed before you can post')} onPress={() => go('verify-org')} /> : null}
             <Row icon="help-buoy-outline" title={t('Help & support')} onPress={() => go('support')} />

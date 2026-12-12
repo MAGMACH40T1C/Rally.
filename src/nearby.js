@@ -3,6 +3,7 @@
 // 1. Asks the server part (local helper, or Vercel online).
 // 2. If that fails, asks the free map services directly from this device,
 //    because the map servers sometimes refuse busy cloud servers like Vercel's.
+import { isOffline } from './online';
 import { isOnline, serverUrl } from './askAI';
 import { searchNearby, applyVolunteerChecks, websitesIn } from '../lib/nearby';
 
@@ -44,6 +45,7 @@ async function checkWebsites(websites) {
 
 export async function fetchNearby(location, radius) {
   if (!location) return { status: 'none' };
+  if (isOffline()) return { status: 'offline' };
   const fromServer = await askServer(location, radius);
   if (['ok', 'not_found', 'bad_location', 'busy'].includes(fromServer.status)) return fromServer;
 
@@ -55,10 +57,12 @@ export async function fetchNearby(location, radius) {
     if (direct && direct.status) return direct;
   } catch {}
   if (fromServer.status === 'old_helper') return fromServer;
+  if (isOffline()) return { status: 'offline' };
   return { status: isOnline() ? 'unavailable_online' : 'unavailable' };
 }
 
 export const NEARBY_MESSAGES = {
+  offline: 'You’re offline. Nearby places will load when you’re back online.',
   loading: 'Searching for places nearby...',
   not_found: 'We couldn’t find that ZIP code or city. Tap “Change” on the home screen to fix it.',
   bad_location: 'Please set your ZIP code or city again with “Change” on the home screen.',

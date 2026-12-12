@@ -20,7 +20,7 @@ function Group({ title, children, index }) {
   );
 }
 
-export default function SettingsScreen({ settings, setSettings, account, onHideRating, goBack, editBasics, switchRole, deleteAccount, role, go }) {
+export default function SettingsScreen({ settings, setSettings, account, onHideRating, goBack, editBasics, switchRole, deleteAccount, role, go, showTour }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const set = (k, v) => setSettings({ ...settings, [k]: v });
@@ -151,6 +151,7 @@ export default function SettingsScreen({ settings, setSettings, account, onHideR
 
         <Group title={t('Help')} index={6}>
           <Row icon="help-buoy-outline" title={t('Help & support')} detail={t('Email us, report a problem')} onPress={() => go('support')} />
+          <Row icon="play-circle-outline" title={t('Show the tour again')} onPress={showTour} />
           <Row icon="lock-closed-outline" title={t('Privacy policy')} detail={t('You agreed on {d}', { d: PRIVACY.updated })} onPress={() => go('legal', { doc: 'privacy' })} />
           <Row icon="document-text-outline" title={t('Terms of use')} onPress={() => go('legal', { doc: 'terms' })} last />
         </Group>

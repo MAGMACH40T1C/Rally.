@@ -68,8 +68,11 @@ export const KIND_ICONS = {
   'art-music': 'color-palette-outline',
 };
 
-export function Icon({ name, size = 20, color = C.ink, style }) {
-  return <Ionicons name={name} size={size} color={color} style={style} />;
+// Icons are decoration by default, so screen readers skip them (the text next to
+// them says what they mean). Give a "label" when an icon is shown on its own.
+export function Icon({ name, size = 20, color = C.ink, style, label }) {
+  if (label) return <Ionicons name={name} size={size} color={color} style={style} accessible accessibilityRole="image" accessibilityLabel={label} />;
+  return <Ionicons name={name} size={size} color={color} style={style} accessible={false} importantForAccessibility="no" accessibilityElementsHidden aria-hidden />;
 }
 
 // A rounded square with an icon (used for kinds of places).
@@ -161,18 +164,18 @@ export function TabBar({ tabs, active, onSelect }) {
             }}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={t.label}
+            accessibilityLabel={t.badge ? `${t.label}, ${t.badge} new` : t.label}
             style={s.tab}
           >
             <View style={[s.tabIcon, on && { backgroundColor: C.brandSoft }]}>
               <Icon name={on ? t.icon : `${t.icon}-outline`} size={21} color={on ? C.brand : C.faint} />
               {t.badge ? (
                 <View style={s.tabBadge}>
-                  <Text style={s.tabBadgeText}>{t.badge > 9 ? '9+' : t.badge}</Text>
+                  <Text style={s.tabBadgeText} maxFontSizeMultiplier={1.2}>{t.badge > 9 ? '9+' : t.badge}</Text>
                 </View>
               ) : null}
             </View>
-            <Text style={[s.tabLabel, { color: on ? C.brand : C.faint, fontWeight: on ? '700' : '500' }]} numberOfLines={1}>
+            <Text style={[s.tabLabel, { color: on ? C.brand : C.faint, fontWeight: on ? '700' : '500' }]} numberOfLines={1} maxFontSizeMultiplier={1.35}>
               {t.label}
             </Text>
           </Pressable>

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { BackHandler, Platform, View } from 'react-native';
+import { BackHandler, Platform, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import { C, TabBar } from './src/ui';
+import { C, Icon, TabBar } from './src/ui';
 import { ScreenTransition, success } from './src/feel';
 import { t } from './src/i18n';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, applySettings } from './src/settings';
@@ -26,21 +26,24 @@ import FramesScreen from './src/screens/FramesScreen';
 import InboxScreen from './src/screens/InboxScreen';
 import LogHoursScreen from './src/screens/LogHoursScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import TourScreen from './src/screens/TourScreen';
 import ListingScreen from './src/screens/ListingScreen';
 import { POLICY_VERSION } from './src/data/legal';
-import { LegalScreen, PolicyGate, SaveAccountScreen, SignInScreen, SupportScreen, VerifyOrgScreen } from './src/screens/TrustScreens';
+import { LegalScreen, PolicyGate, SaveAccountScreen, ShareProfileScreen, SignInScreen, SupportScreen, VerifyOrgScreen } from './src/screens/TrustScreens';
 import { BanScreen, NewPostScreen, PostDetailScreen, PublicProfileScreen, SponsorPostsScreen, VolunteersScreen } from './src/screens/SponsorScreens';
 import { loadMine, placeKey, saveEvents, saveFavorites, saveHidden, saveRatings } from './src/mine';
 import { getSummaries } from './src/community';
 import { cancelReminders, scheduleReminders } from './src/reminders';
 import { EMPTY_PROFILE } from './src/data/profile';
 import { fetchNearby } from './src/nearby';
+import { useOnline } from './src/online';
 import { localDay } from './src/Listings';
 
 // Saved only on this device: checklist answers, nickname, account type and general
 // location. The location is never sent to the AI and never shown on the profile.
 const SAVE_KEY = 'rally.checklist.v1';
 const PROFILE_KEY = 'rally.profile.v1';
+const TOUR_KEY = 'rally.tour.v1'; // the 3-screen tour was seen
 const AGREED_KEY = 'rally.agreed.v1'; // which version of the privacy policy + terms was agreed to
 
 // Each kind of person gets their own bottom tabs. Each tab keeps its own history.
@@ -74,6 +77,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   // phase: 'cover' -> 'welcome' (who you are + the two questions) -> 'app' (tabs)
   const [phase, setPhase] = useState('cover');
+  const [tourSeen, setTourSeen] = useState(true);
   const [editing, setEditing] = useState(null); // null | 'basics' | 'role'
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const role = profile.role || 'student';
@@ -92,6 +96,16 @@ export default function App() {
   const [posts, setPosts] = useState({ status: 'loading', listings: [] });
 
   const [nearby, setNearby] = useState({ status: 'none' });
+  // Offline? Show a clear banner, and refresh everything when back online.
+  const [backOnline, setBackOnline] = useState(false);
+  const online = useOnline((isOnline) => {
+    if (!isOnline) return setBackOnline(false);
+    setBackOnline(true);
+    setTimeout(() => setBackOnline(false), 2500);
+    setNearbyTry((n) => n + 1);
+    refreshAllRef.current && refreshAllRef.current();
+  });
+  const refreshAllRef = useRef(null);
   const [nearbyTry, setNearbyTry] = useState(0);
   const [answers, setAnswers] = useState(EMPTY_ANSWERS);
   const [result, setResult] = useState(null);
@@ -112,11 +126,14 @@ export default function App() {
       AsyncStorage.getItem(SAVE_KEY).catch(() => null),
       loadMine(),
       AsyncStorage.getItem(AGREED_KEY).catch(() => null),
-    ]).then(([st, p, a, m, agreed]) => {
+      AsyncStorage.getItem(TOUR_KEY).catch(() => null),
+    ]).then(([st, p, a, m, agreed, toured]) => {
       applySettings(st);
       setSettingsState(st);
+      setTourSeen(Boolean(toured));
       // Not agreed to this version of the privacy policy and terms yet? Ask first.
       if (agreed !== POLICY_VERSION) setPhase('agree');
+      else if (!toured) setPhase('tour');
       if (p) {
         const prof = { ...EMPTY_PROFILE, ...JSON.parse(p) };
         setProfile(prof);
@@ -169,6 +186,7 @@ export default function App() {
     if (r.status === 'banned') refreshAccount();
   }
   const refreshAll = () => Promise.all([refreshAccount(), role === 'sponsor' ? loadPosts() : loadListings()]);
+  refreshAllRef.current = phase === 'app' ? refreshAll : null;
 
   useEffect(() => {
     if (phase === 'app' && ready) refreshAll();
@@ -383,6 +401,7 @@ export default function App() {
             listings={listings}
             openListing={(l) => go('listing', { listing: l })}
             radius={settings.radius}
+            openSettings={() => go('settings')}
           />
         );
       case 'place':
@@ -462,6 +481,10 @@ export default function App() {
             }}
             editBasics={() => setEditing('basics')}
             go={go}
+            showTour={() => {
+              direction.current = 'up';
+              setPhase('tour');
+            }}
             switchRole={() => setEditing('role')}
             deleteAccount={deleteAccount}
           />
@@ -470,6 +493,8 @@ export default function App() {
         return account ? <SaveAccountScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
       case 'verify-org':
         return account ? <VerifyOrgScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
+      case 'share-profile':
+        return account ? <ShareProfileScreen account={account} goBack={goBack} onChanged={refreshAccount} /> : null;
       case 'support':
         return <SupportScreen goBack={goBack} go={go} />;
       case 'legal':
@@ -526,7 +551,19 @@ export default function App() {
           AsyncStorage.setItem(AGREED_KEY, POLICY_VERSION).catch(() => {});
           success();
           direction.current = 'up';
-          setPhase('cover');
+          setPhase(tourSeen ? 'cover' : 'tour');
+        }}
+      />
+    );
+  else if (phase === 'tour')
+    screen = (
+      <TourScreen
+        onDone={() => {
+          AsyncStorage.setItem(TOUR_KEY, '1').catch(() => {});
+          setTourSeen(true);
+          direction.current = 'up';
+          // From Settings → Show the tour again: go back into the app.
+          setPhase(profile.role && profile.nickname && profile.location ? 'app' : 'cover');
         }}
       />
     );
@@ -586,6 +623,8 @@ export default function App() {
     <SafeAreaView key={`${settings.theme}|${settings.language}`} style={{ flex: 1, backgroundColor: edge }} edges={['top', 'left', 'right']}>
       <StatusBar style={phase === 'cover' || dark ? 'light' : 'dark'} />
       <View style={{ flex: 1, backgroundColor: C.bg }}>
+        {!online && phase === 'app' ? <OfflineBanner /> : null}
+        {backOnline && phase === 'app' ? <OfflineBanner back /> : null}
         <ScreenTransition key={screenKey} direction={direction.current}>
           {screen}
         </ScreenTransition>
@@ -595,6 +634,22 @@ export default function App() {
   );
 
   return <SafeAreaProvider>{Platform.OS === 'web' ? <PhoneFrame>{app}</PhoneFrame> : app}</SafeAreaProvider>;
+}
+
+// "You're offline" (or "Back online") strip at the top of the screen.
+function OfflineBanner({ back }) {
+  return (
+    <View
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
+      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 8, paddingHorizontal: 14, backgroundColor: back ? C.green : C.ink }}
+    >
+      <Icon name={back ? 'cloud-done-outline' : 'cloud-offline-outline'} size={17} color="#fff" style={{ marginRight: 8 }} />
+      <Text style={{ color: '#fff', fontWeight: '700', fontSize: 13.5, flexShrink: 1 }}>
+        {back ? t('Back online') : t('You’re offline. Rally will update when you’re back online.')}
+      </Text>
+    </View>
+  );
 }
 
 function BottomInset({ color }) {

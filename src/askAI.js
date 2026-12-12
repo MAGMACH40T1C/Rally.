@@ -5,6 +5,7 @@
 //  • Web on your own computer (localhost): asks the local AI helper,
 //    because Expo's local web server doesn't run Vercel functions.
 
+import { isOffline, offlineMessage } from './online';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
 import { PLACES, getPlace } from './data/places';
@@ -79,7 +80,7 @@ export async function findMatches(answers) {
     };
   } catch (e) {
     if (e instanceof ShowOnScreen) throw new Error(e.message);
-    throw new Error(isOnline() ? ONLINE_ERROR : FRIENDLY_ERROR);
+    throw new Error(isOffline() ? offlineMessage() : isOnline() ? ONLINE_ERROR : FRIENDLY_ERROR);
   } finally {
     clearTimeout(timer);
   }
