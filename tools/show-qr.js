@@ -22,9 +22,9 @@ function wifiAddress() {
   const html = path.join(__dirname, '..', 'rally-qr.html');
   fs.writeFileSync(
     html,
-    `<!doctype html><meta charset="utf-8"><title>Rally. QR</title>
+    `<!doctype html><meta charset="utf-8"><title>Rally QR</title>
 <body style="font-family:system-ui;text-align:center;background:#FFF8F0;color:#1F2340">
-<h1 style="color:#5B3FD9">Rally.</h1><p>Open the <b>Expo Go</b> app on your phone and scan this code.</p>
+<h1 style="color:#5B3FD9">Rally</h1><p>Open the <b>Expo Go</b> app on your phone and scan this code.</p>
 <img src="rally-qr.png" width="320"><p style="font-size:20px"><b>${link}</b></p>
 <p>Phone and computer must be on the same Wi-Fi. Keep both black windows open.</p></body>`
   );

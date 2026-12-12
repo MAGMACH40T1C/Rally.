@@ -4,7 +4,7 @@ import { deviceId } from './mine';
 
 export const NOT_SET_UP =
   'Ratings and reports aren’t switched on yet. (The app owner needs to connect a database in Vercel.)';
-export const UNAVAILABLE = 'Couldn’t reach Rally. right now. Please try again in a minute.';
+export const UNAVAILABLE = 'Couldn’t reach Rally right now. Please try again in a minute.';
 
 async function call(action, body = {}) {
   try {

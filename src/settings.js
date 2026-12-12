@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { applyTheme } from './ui';
 import { setFeel } from './feel';
 import { setLanguage } from './i18n';
+import { updateWebIcon } from './Logo';
 
 const KEY = 'rally.settings.v1';
 
@@ -22,6 +23,7 @@ export function applySettings(s) {
   applyTheme(s.theme);
   setFeel({ haptics: s.haptics, reduceMotion: s.reduceMotion });
   setLanguage(s.language);
+  updateWebIcon(); // the browser tab icon follows the colors too
 }
 
 export async function loadSettings() {

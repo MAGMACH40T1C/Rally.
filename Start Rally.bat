@@ -1,8 +1,8 @@
 @echo off
-title Rally. starter
+title Rally starter
 cd /d "%~dp0"
 echo.
-echo   Starting Rally. ...
+echo   Starting Rally ...
 echo.
 
 rem --- 0. Make .env for the OpenAI key if it's missing ---
@@ -24,15 +24,15 @@ if errorlevel 1 goto nonode
 for /f %%v in ('node -v') do echo   Node.js %%v is ready.
 
 rem --- 2. Install any new packages - quick if nothing changed ---
-echo   Checking Rally.'s packages...
+echo   Checking Rally's packages...
 call npm install
 
-rem --- Close any old Rally. helper or Expo still running ---
+rem --- Close any old Rally helper or Expo still running ---
 powershell -NoProfile -Command "foreach($p in 3001,8081){Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }}"
 
 rem --- 3. Start the AI helper and Expo in their own windows ---
-start "Rally. AI helper - keep open" cmd /k npm run helper
-start "Rally. Expo - keep open" cmd /k npx expo start
+start "Rally AI helper - keep open" cmd /k npm run helper
+start "Rally Expo - keep open" cmd /k npx expo start
 
 rem --- 4. Show the QR code ---
 timeout /t 8 /nobreak >nul

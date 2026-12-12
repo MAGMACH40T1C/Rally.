@@ -1,4 +1,4 @@
-// Rally. AI helper — runs on YOUR computer, for Expo Go (and local web testing).
+// Rally AI helper — runs on YOUR computer, for Expo Go (and local web testing).
 // The AI connects through getKey() (KEYGEN_URL and KEYGEN_TOKEN from .env),
 // and it asks the AI using ai/rallyAI.js,
 // the same code the online Vercel function uses.
@@ -166,7 +166,7 @@ const server = http.createServer(async (req, res) => {
 
 server.on('error', (e) => {
   if (e.code === 'EADDRINUSE') {
-    console.log('\n  The Rally. AI helper is already running in another window. You can close this one.\n');
+    console.log('\n  The Rally AI helper is already running in another window. You can close this one.\n');
   } else {
     console.log('Helper problem:', e.message);
   }
@@ -174,7 +174,7 @@ server.on('error', (e) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('');
-  console.log('  Rally. AI helper is running ✅');
+  console.log('  Rally AI helper is running ✅');
   console.log(`  Phone address:  http://${wifiAddress()}:${PORT}`);
   console.log(`  AI key:  ${keySourceText()}`);
   console.log(`  AI model:  ${readModel()}`);

@@ -8,11 +8,11 @@
 - The AI connects through getKey() (`ai/getKey.js`), which gets the OpenAI key from MindDo. On your computer, KEYGEN_URL and KEYGEN_TOKEN live only in `.env`, which is in `.gitignore`. Online, they live in Vercel's Environment Variables.
 
 ## How to run it
-**Easy way (Windows):** double-click **Start Rally.bat** in the Rally folder. It installs Node.js LTS just for you if it's missing (no admin password), installs packages the first time, opens the AI helper and Expo in two windows, and opens a QR code page (also saved as `rally-qr.png`). Keep both windows open.
+**Easy way (Windows):** double-click **Start Rallybat** in the Rally folder. It installs Node.js LTS just for you if it's missing (no admin password), installs packages the first time, opens the AI helper and Expo in two windows, and opens a QR code page (also saved as `rally-qr.png`). Keep both windows open.
 
-**In a web browser (no Expo Go):** double-click **Start Rally (Web).bat**. It starts the AI helper and opens Rally. at http://localhost:8082. Keep both windows open. Great for screen-recording the video.
+**In a web browser (no Expo Go):** double-click **Start Rally (Web).bat**. It starts the AI helper and opens Rally at http://localhost:8082. Keep both windows open. Great for screen-recording the video.
 
-**By hand:** you need two windows open on your computer, both inside the Rally. folder.
+**By hand:** you need two windows open on your computer, both inside the Rally folder.
 1. **AI helper:** `npm run helper` — leave it open. It says if your key was found.
 2. **Expo:** `npx expo start` — scan the QR code with Expo Go on your phone.
 - Phone and computer must be on the same Wi-Fi. The app finds the helper at your computer's Wi-Fi address, port 3001.
@@ -22,12 +22,12 @@
 ## Putting it online with Vercel
 How it works online: Vercel builds the website with `npx expo export -p web`, serves the `dist` folder, and sends every page to the app (settings are in `vercel.json`). The web app asks the AI through the Vercel function `api/match.js`. That function gets the OpenAI key from `getKey()` (in `ai/getKey.js`), which asks your key service at `KEYGEN_URL` using `KEYGEN_TOKEN`. The token and the key are never in the app, in the code, or on GitHub.
 1. Go to vercel.com and sign in with GitHub.
-2. Click **Add New → Project**, pick the **Rally.** repository, and click **Import**.
+2. Click **Add New → Project**, pick the **Rally** repository, and click **Import**.
 3. Leave Framework Preset as **Other**. Vercel reads the build settings from `vercel.json`.
 4. Open **Environment Variables** and add two: `KEYGEN_URL` (your key service's address) and `KEYGEN_TOKEN` (its token).
 5. Click **Deploy**. Every new push to GitHub updates the website by itself.
 - `getKey()` sends a POST to `KEYGEN_URL` + `/api/lookup-key` with `KEYGEN_TOKEN` as the bearer token, and gets back `{ apiKey, expiresAt }`. It reuses the same apiKey until expiresAt, and asks for a new one if OpenAI turns it down.
-- If MindDo replies with an error, Rally. shows `error.message` on screen, writes `error.fix` to the log (the helper window and helper-status.txt on your computer, or Vercel → Logs online), and tries only once.
+- If MindDo replies with an error, Rally shows `error.message` on screen, writes `error.fix` to the log (the helper window and helper-status.txt on your computer, or Vercel → Logs online), and tries only once.
 - If you change the token later, update it in Vercel → Settings → Environment Variables, then redeploy.
 - Tip: set a monthly spending limit on platform.openai.com, because anyone with the link can use the AI. The function allows at most 8 requests a minute from the same address.
 
@@ -42,18 +42,18 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 2. Browse a list of trusted volunteer places.
 3. Read a description, minimum age, and how to start for each place.
 4. Safety tips for volunteering with adults.
-5. Safe AI answers: the AI only picks from Rally.'s trusted list, the app throws away anything else, and places are filtered by age.
+5. Safe AI answers: the AI only picks from Rally's trusted list, the app throws away anything else, and places are filtered by age.
 - Safety: no names (nickname only, no numbers), no addresses (general location only, never sent to the AI), chats aren't saved, no public profiles. Only checklist answers, nickname and general location are saved on the device.
 
 ## Start screens (added)
 - Cover screen: tap anywhere (or the button) to start.
 - Two questions: "What do you want to be called?" (nickname only: one word, no numbers) and "What is your general location?" (a 5-digit ZIP code or City, State only; anything that looks like a street address is refused).
 - The nickname and location are saved only on the device. The location is never sent to the AI; it's only used to find real places on a free map. It's only used on screen: home, Browse, place pages, results and safety tips say "near <your area>". Change both with "Change" on the home screen.
-- Removed the "Why Rally. is different" box and other explainer text.
+- Removed the "Why Rally is different" box and other explainer text.
 
 ## Real places near you (added)
 - The app shows REAL places near the student's ZIP code or city: name, address, distance, and a link.
-- How: the server part (`lib/nearby.js`, used by the local helper and the Vercel function `api/nearby.js`) turns the ZIP or "City, ST" into a map point with Zippopotam.us, then searches OpenStreetMap's Nominatim place search within about 10 miles for Rally.'s trusted kinds of places. Both are free and need no keys or Vercel settings.
+- How: the server part (`lib/nearby.js`, used by the local helper and the Vercel function `api/nearby.js`) turns the ZIP or "City, ST" into a map point with Zippopotam.us, then searches OpenStreetMap's Nominatim place search within about 10 miles for Rally's trusted kinds of places. Both are free and need no keys or Vercel settings.
 - Nominatim allows one search per second, so the ~11 searches run one after another (about 12 seconds, while "Searching for places nearby..." shows). A full answer is reused for a day.
 - Switched from the Overpass API on 2026-12-02: all Overpass servers failed or timed out in a live check, while Nominatim answered quickly with full addresses.
 - The AI is NOT used for places, so it can't make up addresses. The location is never sent to the AI.
@@ -80,7 +80,7 @@ How it works online: Vercel builds the website with `npx expo export -p web`, se
 - **Share:** shares only the place's name, address and its own link (never your nickname or location). Phones use the share sheet; on a computer it copies the message.
 - **Reminders:** "Add day" for a volunteer day you signed up for. Phones get notifications the day before (6 PM) and 1 hour before (local notifications work in Expo Go). Everywhere: "Add to Google Calendar"; on the web also an .ics file for Apple/Outlook with 2 reminders. Home shows your next volunteer day.
 - **Report:** reasons + optional note (no phone numbers, emails, links or addresses). The place is hidden for you right away, and for everyone once 2 different people report it. Read reports with `npm run reports`.
-- **Star ratings (shared):** tap 1–5 stars; Rally. says "Thanks for rating!". Everyone sees the average and how many people rated. People who don't rate aren't counted (not as 0). One rating per person per place; no comments and no names. Each device can send 15 things per hour.
+- **Star ratings (shared):** tap 1–5 stars; Rally says "Thanks for rating!". Everyone sees the average and how many people rated. People who don't rate aren't counted (not as 0). One rating per person per place; no comments and no names. Each device can send 15 things per hour.
 
 ### Turning on ratings and reports for the live site (one time)
 Shared ratings and reports need a database. On your computer they're saved in `community-data.json` (not uploaded to GitHub).
@@ -96,7 +96,7 @@ Until then, the live site says "Ratings and reports aren't switched on yet". Sav
 - App icon: white "R." with an amber dot on teal.
 
 ## Sign-up links (updated)
-- The only link Rally. shows is a volunteer sign-up page — never just a homepage. Places with none say so ("couldn't find a volunteer sign-up page") instead of linking.
+- The only link Rally shows is a volunteer sign-up page — never just a homepage. Places with none say so ("couldn't find a volunteer sign-up page") instead of linking.
 - `lib/volunteer.js` finds the place's volunteer page, then follows it to the actual "Apply" / "Sign up" / "Register" page when there is one (same website or a known volunteer sign-up service), skipping Donate, Jobs, Newsletter and similar links. If the page doesn't open, no link is shown.
 - Sharing and calendar events also use only the sign-up link.
 
@@ -129,7 +129,7 @@ People can report a post; 2 reports hide it.
 
 **Mutual ratings.** Sponsors rate each volunteer 1–5 stars (once per post). It goes to the volunteer's Inbox and their overall rating. Volunteers can rate the event back after their hours are added; that goes to the sponsor's rating. Settings → Hide my rating makes it private.
 
-**Inbox.** Only messages from Rally. (welcome, sign-ups, hours added, ratings, level-ups, achievements, bans). No messages between people. The tab shows a red number for new messages.
+**Inbox.** Only messages from Rally (welcome, sign-ups, hours added, ratings, level-ups, achievements, bans). No messages between people. The tab shows a red number for new messages.
 
 **Settings** (Profile → gear). Color scheme: Sunset (red, orange, yellow — default), Teal, Ocean, Grape, Forest, Midnight (dark). Language: English / Español (the app's screens and the AI's match answers; `src/data/es.js`). Search radius: 3, 5, 8, 10, 15 or 20 miles (places and sponsor posts). Reduce motion, Vibration, Reminders, Hide my rating, Nickname & area, Switch account type, Delete my account. Settings are saved on the device only.
 
@@ -140,31 +140,36 @@ People can report a post; 2 reports hide it.
 **Tested** (with stand-ins for OpenAI, MindDo and the maps, since the build computer can't reach them): all three roles end to end in a browser (34 checks: tabs, posting, home address refused, dangerous post → 2-week ban that stays after reopening, sign-up, picture warning + upload, bio rules, sheet scan + reuse blocked, sponsor confirm + 5 stars → Inbox, Level 2, mutual rating, hidden rating, colors, Spanish), plus server tests for every rule. Web and Android builds work.
 
 ## Version 3: ready for the app stores (added 2026-12-12)
-**Privacy policy, terms, support.** The text lives in `src/data/legal.js` (the app shows it in Settings → Help: Help & support, Privacy policy, Terms of use, and on the first page). `npm run legal` turns it into web pages: `public/privacy.html`, `public/terms.html`, `public/support.html`. Online they are at `https://YOUR-SITE/privacy`, `/terms` and `/support` — paste these links into the App Store and Google Play. Support email: seanlicat910@gmail.com. (The policy was written to match exactly what Rally. does, but it isn't legal advice: have a parent, teacher or lawyer read it before publishing.)
+**Privacy policy, terms, support.** The text lives in `src/data/legal.js` (the app shows it in Settings → Help: Help & support, Privacy policy, Terms of use, and on the first page). `npm run legal` turns it into web pages: `public/privacy.html`, `public/terms.html`, `public/support.html`. Online they are at `https://YOUR-SITE/privacy`, `/terms` and `/support` — paste these links into the App Store and Google Play. Support email: seanlicat910@gmail.com. (The policy was written to match exactly what Rally does, but it isn't legal advice: have a parent, teacher or lawyer read it before publishing.)
 
-**Under 13 (COPPA).** Picking Student + 11–12 asks for a parent's or guardian's email. Rally. emails them a link (`/api/consent?t=…`) to a page that explains what Rally. keeps, with "I approve" and "Don't approve (delete the account)" buttons. Until a parent approves, the kid can browse places, matches and posts, and pick a built-in picture, but can't upload a picture, write a bio, scan hours sheets, sign up or rate. The app shows "Waiting for a parent's permission" with Send again / Change email. The parent's email is kept only until they answer (up to 14 days); after approving, only a scrambled version is kept so it can be used to sign in on a new device.
+**Under 13 (COPPA).** Picking Student + 11–12 asks for a parent's or guardian's email. Rally emails them a link (`/api/consent?t=…`) to a page that explains what Rally keeps, with "I approve" and "Don't approve (delete the account)" buttons. Until a parent approves, the kid can browse places, matches and posts, and pick a built-in picture, but can't upload a picture, write a bio, scan hours sheets, sign up or rate. The app shows "Waiting for a parent's permission" with Send again / Change email. The parent's email is kept only until they answer (up to 14 days); after approving, only a scrambled version is kept so it can be used to sign in on a new device.
 
 **Sponsor verification.** New sponsors can't post until their organization is verified (Profile or Settings → Verify my organization):
-- Work email: an email at the organization's own website (Gmail, Yahoo, Outlook… are refused; Rally. checks the website exists) → 6-digit code → verified.
+- Work email: an email at the organization's own website (Gmail, Yahoo, Outlook… are refused; Rally checks the website exists) → 6-digit code → verified.
 - Manual review: organization name, website, a public phone/email and a description go to the support email with a "Review this sponsor" link (`/api/admin?t=…`) where you press Approve or Deny.
 Posts show "Verified organization · domain". Old posts from before verification are hidden.
 
 **Report a sponsor.** On a post: "Report this sponsor" → reason (unsafe, fake, asked for personal info, rude, other) + optional note (personal info blocked). Each report emails support with a review link (Ban for 2 weeks / Remove verification / It's fine). After 3 different people report a sponsor, their posts are hidden and they can't post until you review.
 
-**Save my account / Sign in.** Profile → Save my account: email → code. Rally. keeps only a scrambled version (hash) of the email plus a hidden one like "s***@gmail.com". On a new phone: first page → "Already have an account? Sign in" → email → code → the old account (hours, levels, badges) comes back; then type the ZIP/city again (it never leaves the device). One email = one account. Deleting the account removes the email link.
+**Save my account / Sign in.** Profile → Save my account: email → code. Rally keeps only a scrambled version (hash) of the email plus a hidden one like "s***@gmail.com". On a new phone: first page → "Already have an account? Sign in" → email → code → the old account (hours, levels, badges) comes back; then type the ZIP/city again (it never leaves the device). One email = one account. Deleting the account removes the email link.
 
 **Help & support.** Settings → Help & support: email button, a message form (goes to the support email; optional reply email), help topics, privacy policy and terms.
 
-**Emails: what you need to set up.** Rally. sends emails through a Gmail account:
-1. Use a Gmail for Rally. (it can be the support Gmail). Turn on 2-Step Verification (Google Account → Security).
-2. Google Account → Security → App passwords → make one called "Rally.". Copy the 16-letter password.
+**Emails: what you need to set up.** Rally sends emails through a Gmail account:
+1. Use a Gmail for Rally (it can be the support Gmail). Turn on 2-Step Verification (Google Account → Security).
+2. Google Account → Security → App passwords → make one called "Rally". Copy the 16-letter password.
 3. Vercel → rally → Settings → Environment Variables: add `SMTP_USER` = the Gmail address and `SMTP_PASS` = the app password. Redeploy. On your computer, add the same two lines to `.env`.
-Never paste them in a chat or put them on GitHub. Without these, emails online say "Rally.'s email isn't set up yet" (11–12 sign-ups, saving accounts and sponsor verification need it). On your computer without them, emails are written to `email-outbox.txt` so you can test codes and links.
+Never paste them in a chat or put them on GitHub. Without these, emails online say "Rally's email isn't set up yet" (11–12 sign-ups, saving accounts and sponsor verification need it). On your computer without them, emails are written to `email-outbox.txt` so you can test codes and links.
 Optional: `PUBLIC_URL` (like https://rally.vercel.app) if links in emails should use a different address; `SUPPORT_EMAIL` to change where reports go.
 
 **Maps for lots of users.** Nominatim's free service only allows light use. Make a free Geoapify account (geoapify.com → API key; free plan 3,000 searches a day) and add `GEOAPIFY_API_KEY` in Vercel (and `.env`). Then the server uses Geoapify for nearby places, ZIP/city lookups and checking sponsor addresses. Without it, it still uses Nominatim. Either way, answers are kept in the database for a day per ZIP/city, so each area is searched at most once a day for everyone.
 
 **Tested** with stand-ins: 50 server checks (verification, manual review, bans, sign-in on a new device, parent permission allow/deny, reports and hiding, support, deleting) + 3 Geoapify checks + 28 browser checks (privacy/terms/support pages, terms from the first page, sponsor must verify, Gmail refused, work-email code, post, 11–12 parent email + waiting + parent approves on the web page, report a sponsor, save account, support message, sign in on a new device). Web and Android builds work. The real Gmail sending and Geoapify haven't been tried yet (the build computer can't reach them).
+
+## Name and icon update (2026-12-12)
+- The app is now called **Rally** (no dot) everywhere: app name, screens, emails, web pages, privacy policy and terms. (The GitHub repo is still named "Rally." — renaming it would change its link, so it was left alone.)
+- The app icon is a white "R" on the color-scheme gradient (no dot). Inside the app, the icon (cover, Home, Settings) is drawn in the current colors, so it changes when you pick a new color scheme. Settings → Color scheme shows each scheme with its matching icon. On the website, the browser tab icon changes too.
+- The phone's home-screen icon stays Sunset: Expo Go can't change it. A store version could offer matching icons with an "alternate app icons" plugin (and iPhones show a small pop-up when the icon changes).
 
 ## What's next
 - Connect Upstash in Vercel so accounts work on the live site (steps above).

@@ -9,6 +9,7 @@ import Avatar, { LevelPill, TagPill } from '../Avatar';
 import { ListingCard } from '../Listings';
 import { SLOGAN } from './CoverScreen';
 import { t } from '../i18n';
+import Logo from '../Logo';
 import { ParentNotice } from './TrustScreens';
 
 // A few real nearby places, confirmed volunteer pages first.
@@ -99,7 +100,7 @@ export default function HomeScreen({ go, profile, nearby, events, editProfile, a
     >
       <FadeIn>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-          <Image source={require('../../assets/icon.png')} style={{ width: 40, height: 40, borderRadius: 11, marginRight: 12 }} />
+          <Logo size={40} style={{ marginRight: 12 }} />
           <View style={{ flex: 1 }}>
             <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink, letterSpacing: -0.3 }}>{t('Hi, {name}', { name: profile.nickname })}</Text>
             <Pressable

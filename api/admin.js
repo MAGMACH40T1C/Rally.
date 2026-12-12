@@ -1,4 +1,4 @@
-// Vercel function: the page opened from Rally.'s sponsor review emails (sent to support). See lib/pages.js.
+// Vercel function: the page opened from Rally's sponsor review emails (sent to support). See lib/pages.js.
 const { adminPage } = require('../lib/pages');
 
 module.exports = async function handler(req, res) {

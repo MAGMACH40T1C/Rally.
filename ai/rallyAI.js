@@ -1,4 +1,4 @@
-// rallyAI.js — the one place that asks OpenAI for Rally. matches.
+// rallyAI.js — the one place that asks OpenAI for Rally matches.
 // Used by BOTH the local AI helper (helper/server.js) and the online
 // Vercel function (api/match.js). It never prints or stores the key.
 
@@ -36,7 +36,7 @@ function readBriefInstructions() {
 
 function systemInstructions() {
   return [
-    'You are the AI inside Rally., a phone app that helps students (mostly ages 11-17, grades 6-12) find volunteer activities they will actually enjoy.',
+    'You are the AI inside Rally, a phone app that helps students (mostly ages 11-17, grades 6-12) find volunteer activities they will actually enjoy.',
     '',
     'These are the project owner’s instructions for you, from BRIEF.md:',
     readBriefInstructions(),

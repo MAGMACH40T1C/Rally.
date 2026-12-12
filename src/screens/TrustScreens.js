@@ -143,7 +143,7 @@ export function SaveAccountScreen({ account, goBack, onAccount }) {
           <CodeForm
             purpose="save"
             emailLabel={account.emailMasked ? t('Change to a new email') : student ? t('Your email or a parent’s email') : t('Your email')}
-            emailHint={t('Rally. only keeps a scrambled version of your email for signing in. It’s never shown to anyone.')}
+            emailHint={t('Rally only keeps a scrambled version of your email for signing in. It’s never shown to anyone.')}
             onDone={(a) => {
               onAccount(a);
               setDone(true);
@@ -265,8 +265,8 @@ export function VerifyOrgScreen({ account, goBack, onAccount }) {
     <View style={s.screen}>
       <Header title={t('Verify my organization')} subtitle={t('Only real, checked organizations can post for kids to see.')} onBack={goBack} />
       <ScrollView contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
-        {account.orgReview === 'pending' ? <Note icon="hourglass" text={t('Rally. is checking {org}. You’ll get a message in your Inbox. This usually takes a few days.', { org: account.orgName })} /> : null}
-        {account.orgReview === 'denied' ? <Note tone="danger" icon="close-circle" text={t('Rally. couldn’t confirm your organization. You can try with a work email, or email support.')} /> : null}
+        {account.orgReview === 'pending' ? <Note icon="hourglass" text={t('Rally is checking {org}. You’ll get a message in your Inbox. This usually takes a few days.', { org: account.orgName })} /> : null}
+        {account.orgReview === 'denied' ? <Note tone="danger" icon="close-circle" text={t('Rally couldn’t confirm your organization. You can try with a work email, or email support.')} /> : null}
         <View style={{ flexDirection: 'row', backgroundColor: C.line, borderRadius: 12, padding: 4, marginBottom: 6 }}>
           {tabBtn('email', t('Work email'), 'mail-outline')}
           {tabBtn('review', t('Manual review'), 'person-outline')}
@@ -289,12 +289,12 @@ export function VerifyOrgScreen({ account, goBack, onAccount }) {
             <Text style={s.label}>{t('Website or public page')}</Text>
             <TextInput value={website} onChangeText={setWebsite} placeholder="yourgroup.org" placeholderTextColor={C.faint} autoCapitalize="none" autoCorrect={false} maxLength={200} style={s.input} accessibilityLabel={t('Website or public page')} />
             <Text style={s.label}>{t('Public phone or email of the organization')}</Text>
-            <TextInput value={contact} onChangeText={setContact} placeholder={t('So Rally. can check you work there')} placeholderTextColor={C.faint} maxLength={150} style={s.input} accessibilityLabel={t('Public phone or email of the organization')} />
+            <TextInput value={contact} onChangeText={setContact} placeholder={t('So Rally can check you work there')} placeholderTextColor={C.faint} maxLength={150} style={s.input} accessibilityLabel={t('Public phone or email of the organization')} />
             <Text style={s.label}>{t('About your organization')}</Text>
             <TextInput value={about} onChangeText={setAbout} multiline maxLength={800} placeholder={t('What you do, and the kind of volunteer help you need')} placeholderTextColor={C.faint} style={[s.input, { minHeight: 100, textAlignVertical: 'top' }]} accessibilityLabel={t('About your organization')} />
             {msg ? <View style={{ marginTop: 12 }}><Note tone="danger" icon="alert-circle" text={msg} /></View> : null}
             <Button title={t('Ask for a review')} icon="paper-plane" onPress={askReview} loading={busy} disabled={busy || account.orgReview === 'pending'} />
-            <Text style={[s.body, { fontSize: 12.5, marginTop: 8 }]}>{t('This goes to Rally.’s support team, who check the organization by hand.')}</Text>
+            <Text style={[s.body, { fontSize: 12.5, marginTop: 8 }]}>{t('This goes to Rally’s support team, who check the organization by hand.')}</Text>
           </>
         )}
       </ScrollView>
@@ -335,7 +335,7 @@ export function ReportSponsorModal({ listing, visible, onClose, onReported }) {
         <View style={{ backgroundColor: C.bg, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 20, maxHeight: '88%' }}>
           <ScrollView keyboardShouldPersistTaps="handled">
             <Text style={[s.h2, { marginTop: 0 }]}>{t('Report this sponsor')}</Text>
-            <Text style={[s.body, { fontSize: 13.5, marginBottom: 10 }]}>{t('Reports go to Rally.’s support team. If several people report a sponsor, their posts are hidden while Rally. checks.')}</Text>
+            <Text style={[s.body, { fontSize: 13.5, marginBottom: 10 }]}>{t('Reports go to Rally’s support team. If several people report a sponsor, their posts are hidden while Rally checks.')}</Text>
             <View style={s.group}>
               {SPONSOR_REASONS.map(([id, label, icon], i) => (
                 <Row key={id} icon={icon} title={t(label)} onPress={() => setReason(id)} right={<Icon name={reason === id ? 'radio-button-on' : 'radio-button-off'} size={21} color={C.brand} />} last={i === SPONSOR_REASONS.length - 1} />
@@ -367,7 +367,7 @@ export function SupportScreen({ goBack, go }) {
     if (r.status === 'ok') {
       success();
       setMessage('');
-      setMsg({ tone: 'good', text: t('Sent! Rally.’s support team will read it soon.') });
+      setMsg({ tone: 'good', text: t('Sent! Rally’s support team will read it soon.') });
     } else {
       warn();
       setMsg({ tone: 'danger', text: okMessage(r) });
@@ -382,7 +382,7 @@ export function SupportScreen({ goBack, go }) {
             <Icon name="help-buoy" size={30} color="#fff" />
             <Text style={[s.heroTitle, { marginTop: 6 }]}>{t('We’re here to help')}</Text>
             <Text style={s.heroText}>{SUPPORT_EMAIL}</Text>
-            <Button title={t('Email support')} icon="mail" kind="light" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Rally. help')}`).catch(() => {})} style={{ marginTop: 14 }} />
+            <Button title={t('Email support')} icon="mail" kind="light" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Rally help')}`).catch(() => {})} style={{ marginTop: 14 }} />
           </GradientCard>
         </FadeIn>
         <FadeIn index={1}>

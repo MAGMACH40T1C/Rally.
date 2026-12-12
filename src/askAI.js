@@ -1,6 +1,6 @@
 // askAI.js — the ONLY place in the app that talks to the AI.
 // The app never holds the OpenAI key.
-//  • Expo Go: asks the Rally. AI helper running on your computer.
+//  • Expo Go: asks the Rally AI helper running on your computer.
 //  • Web (online): asks the Vercel function at /api/match.
 //  • Web on your own computer (localhost): asks the local AI helper,
 //    because Expo's local web server doesn't run Vercel functions.
@@ -20,10 +20,10 @@ export function isOnline() {
   return serverUrl('x').startsWith('/');
 }
 
-const ONLINE_ERROR = 'Rally. couldn’t reach the AI right now. Please try again in a minute.';
+const ONLINE_ERROR = 'Rally couldn’t reach the AI right now. Please try again in a minute.';
 
 export const FRIENDLY_ERROR =
-  'Rally. couldn’t reach the AI right now. Please check KEYGEN_URL and KEYGEN_TOKEN in .env, and that the Rally. AI helper is running on your computer (and that your phone is on the same Wi-Fi).';
+  'Rally couldn’t reach the AI right now. Please check KEYGEN_URL and KEYGEN_TOKEN in .env, and that the Rally AI helper is running on your computer (and that your phone is on the same Wi-Fi).';
 
 // Where the server part lives: the local helper, or the Vercel function online.
 export function serverUrl(name) {
@@ -65,7 +65,7 @@ export async function findMatches(answers) {
       throw new Error('helper error');
     }
 
-    // Safety check: keep only places on Rally.'s trusted list for this age.
+    // Safety check: keep only places on Rally's trusted list for this age.
     const matches = (data.matches || [])
       .filter((m) => m && allowedIds.has(m.id))
       .map((m) => ({ place: getPlace(m.id), why: String(m.why || '') }))

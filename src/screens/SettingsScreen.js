@@ -8,6 +8,7 @@ import { FadeIn, tap } from '../feel';
 import { LANGUAGES, t } from '../i18n';
 import { RADIUS_CHOICES } from '../settings';
 import { SLOGAN } from './CoverScreen';
+import Logo from '../Logo';
 
 function Group({ title, children, index }) {
   return (
@@ -30,6 +31,13 @@ export default function SettingsScreen({ settings, setSettings, account, onHideR
       <ScrollView contentContainerStyle={s.pad}>
         <FadeIn>
           <Text style={[s.section, { marginBottom: 10 }]}>{t('Color scheme')}</Text>
+          <View style={[s.card, { flexDirection: 'row', alignItems: 'center' }]}>
+            <Logo size={56} />
+            <View style={{ flex: 1, marginLeft: 14 }}>
+              <Text style={{ fontSize: 15.5, fontWeight: '800', color: C.ink }}>{t('App icon')}</Text>
+              <Text style={{ fontSize: 13, color: C.soft, marginTop: 2 }}>{t('The Rally icon changes with your colors.')}</Text>
+            </View>
+          </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }}>
             {Object.entries(THEMES).map(([id, th]) => {
               const on = settings.theme === id;
@@ -45,9 +53,10 @@ export default function SettingsScreen({ settings, setSettings, account, onHideR
                   accessibilityLabel={t(th.label)}
                   style={{ width: '31%', marginBottom: 10, borderRadius: 16, borderWidth: 2, borderColor: on ? C.brand : C.line, backgroundColor: th.card, padding: 8, alignItems: 'center' }}
                 >
-                  <LinearGradient colors={th.grad} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: '100%', height: 46, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}>
-                    {on ? <Icon name="checkmark-circle" size={22} color="#fff" /> : null}
-                  </LinearGradient>
+                  <View style={{ width: '100%', height: 54, alignItems: 'center', justifyContent: 'center' }}>
+                    <Logo size={50} colors={th.grad} />
+                    {on ? <Icon name="checkmark-circle" size={20} color={C.brand} style={{ position: 'absolute', right: 2, top: -2, backgroundColor: th.card, borderRadius: 10 }} /> : null}
+                  </View>
                   <View style={{ flexDirection: 'row', marginTop: 6 }}>
                     {[th.brand, th.accent, th.star].map((c, i) => (
                       <View key={i} style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: c, marginHorizontal: 2 }} />
@@ -147,7 +156,8 @@ export default function SettingsScreen({ settings, setSettings, account, onHideR
 
         <FadeIn index={7}>
           <View style={{ alignItems: 'center', marginTop: 20 }}>
-            <Text style={{ fontWeight: '900', fontSize: 18, color: C.brand }}>Rally.</Text>
+            <Logo size={48} style={{ marginBottom: 8 }} />
+            <Text style={{ fontWeight: '900', fontSize: 18, color: C.brand }}>Rally</Text>
             <Text style={{ fontSize: 13, color: C.soft, textAlign: 'center', marginTop: 4 }}>{t(SLOGAN)}</Text>
             <Text style={{ fontSize: 12, color: C.faint, marginTop: 4 }}>{t('Version {v} · Presidential SI Challenge', { v: '2.0' })}</Text>
           </View>

@@ -57,11 +57,11 @@ export function SponsorPostsScreen({ account, posts, reload, go }) {
             <Pressable onPress={() => go('verify-org')} accessibilityRole="button">
               <Note
                 icon="shield-checkmark-outline"
-                text={account.orgReview === 'pending' ? t('Rally. is checking your organization. You can post when it’s verified.') : t('Verify your organization before posting. Tap here — it takes a minute with a work email.')}
+                text={account.orgReview === 'pending' ? t('Rally is checking your organization. You can post when it’s verified.') : t('Verify your organization before posting. Tap here — it takes a minute with a work email.')}
               />
             </Pressable>
           ) : null}
-          {account && account.onHold ? <Note tone="danger" icon="alert-circle" text={t('Your posts are hidden while Rally. reviews reports about them. Rally. will email you.')} /> : null}
+          {account && account.onHold ? <Note tone="danger" icon="alert-circle" text={t('Your posts are hidden while Rally reviews reports about them. Rally will email you.')} /> : null}
           {todo ? (
             <Pressable onPress={() => go('volunteers')} accessibilityRole="button">
               <Note icon="alert-circle" text={t('{n} volunteers are waiting for hours or a rating.', { n: todo })} />
@@ -260,7 +260,7 @@ function VerifyFirst({ account, go }) {
     <Empty
       icon="shield-checkmark-outline"
       title={pending ? t('Your organization is being checked') : t('Verify your organization first')}
-      text={pending ? t('Rally. will message your Inbox when it’s done. You can post right after.') : t('Kids see these posts, so only real, checked organizations can post. It takes a minute with a work email.')}
+      text={pending ? t('Rally will message your Inbox when it’s done. You can post right after.') : t('Kids see these posts, so only real, checked organizations can post. It takes a minute with a work email.')}
     >
       <Button title={pending ? t('See status') : t('Verify my organization')} icon="shield-checkmark" onPress={() => go('verify-org')} />
     </Empty>
@@ -327,7 +327,7 @@ export function NewPostScreen({ onPosted, onBanned, goBack, account, go }) {
             <Chip label={t('Other')} selected={p.category === 'other'} onPress={() => set('category', 'other')} />
           </View>
         </Field>
-        <Field label={t('Address')} hint={t('Street, city and state of the public place. Rally. checks it on the map.')}>
+        <Field label={t('Address')} hint={t('Street, city and state of the public place. Rally checks it on the map.')}>
           {input('address', t('Like “1100 Kingsbury St, Austin, TX”'), { maxLength: 150, autoComplete: 'off' })}
         </Field>
 
@@ -403,7 +403,7 @@ export function NewPostScreen({ onPosted, onBanned, goBack, account, go }) {
 
         {msg ? <Note tone="danger" icon="alert-circle" text={msg} /> : null}
         <Button title={busy ? t('Checking for safety...') : t('Post it')} icon="paper-plane" onPress={submit} loading={busy} disabled={busy} />
-        <Text style={[s.body, { fontSize: 12.5, marginTop: 10, textAlign: 'center' }]}>{t('Rally. checks the address on the map and asks AI if the place or activity is unsafe.')}</Text>
+        <Text style={[s.body, { fontSize: 12.5, marginTop: 10, textAlign: 'center' }]}>{t('Rally checks the address on the map and asks AI if the place or activity is unsafe.')}</Text>
       </ScrollView>
     </View>
   );
@@ -470,7 +470,7 @@ export function BanScreen({ ban, onDelete }) {
         <Text style={[s.body, { textAlign: 'center', marginTop: 8, color: C.ink }]}>{t('You were banned for 2 weeks for falsely using the app.')}</Text>
         {ban.reason ? <Note tone="danger" icon="alert-circle" text={`${t('Reason')}: ${ban.reason}`} /> : null}
         <Text style={[s.body, { textAlign: 'center', marginTop: 6 }]}>{t('{n} days left · Ends {d}', { n: days, d: new Date(ban.until).toLocaleDateString() })}</Text>
-        <Text style={[s.body, { textAlign: 'center', fontSize: 13, marginTop: 14 }]}>{t('Your posts are hidden until the ban ends. Rally. only allows safe, real volunteer opportunities at public places.')}</Text>
+        <Text style={[s.body, { textAlign: 'center', fontSize: 13, marginTop: 14 }]}>{t('Your posts are hidden until the ban ends. Rally only allows safe, real volunteer opportunities at public places.')}</Text>
       </FadeIn>
     </View>
   );

@@ -1,4 +1,4 @@
-// Vercel function: Rally. accounts, hours, inbox and sponsor posts (see lib/accounts.js).
+// Vercel function: Rally accounts, hours, inbox and sponsor posts (see lib/accounts.js).
 // Needs the database connected in Vercel (Storage → Upstash → Redis → Connect)
 // and KEYGEN_URL + KEYGEN_TOKEN for the AI safety checks.
 

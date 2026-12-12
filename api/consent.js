@@ -1,4 +1,4 @@
-// Vercel function: the page opened from Rally.'s parent-permission email. See lib/pages.js.
+// Vercel function: the page opened from Rally's parent-permission email. See lib/pages.js.
 const { consentPage } = require('../lib/pages');
 
 module.exports = async function handler(req, res) {

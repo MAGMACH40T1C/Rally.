@@ -50,7 +50,7 @@ export default function WelcomeScreen({ profile, onDone, saving, problem, onSign
   return (
     <ScrollView style={s.screen} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
       <FadeIn>
-        <Text style={[s.section, { marginTop: 16, color: C.brand }]}>{t('Welcome to Rally.')}</Text>
+        <Text style={[s.section, { marginTop: 16, color: C.brand }]}>{t('Welcome to Rally')}</Text>
         <Text style={[s.h1, { marginTop: 6 }]}>{t('Let’s get you set up')}</Text>
       </FadeIn>
 

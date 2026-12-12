@@ -10,7 +10,7 @@ export function shareMessage(place) {
   if (place.address) lines.push(place.address);
   if (link) lines.push(`Volunteer sign-up: ${link}`);
   if (Platform.OS === 'web' && typeof window !== 'undefined' && !/localhost|127\.0\.0\.1|^192\.168|^10\./.test(window.location.hostname)) {
-    lines.push(`Found on Rally.: ${window.location.origin}`);
+    lines.push(`Found on Rally: ${window.location.origin}`);
   } else {
     lines.push('Found on Rally.');
   }

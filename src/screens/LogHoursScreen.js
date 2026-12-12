@@ -61,7 +61,7 @@ export default function LogHoursScreen({ listingId: startListing, goBack, onAcco
               <Text style={[s.heroText, { textAlign: 'center' }]}>{t('Total: {n} hours · Level {l}', { n: done.account.hours, l: done.account.level })}</Text>
             </GradientCard>
             {done.note ? <Note text={done.note} /> : null}
-            <Note tone="good" icon="trash-outline" text={t('Your picture was checked and then thrown away. Rally. doesn’t keep it.')} />
+            <Note tone="good" icon="trash-outline" text={t('Your picture was checked and then thrown away. Rally doesn’t keep it.')} />
             <Button title={t('See my profile')} icon="person" onPress={goBack} />
             <Button
               title={t('Log more hours')}
@@ -142,7 +142,7 @@ export default function LogHoursScreen({ listingId: startListing, goBack, onAcco
           <Button title={busy ? t('Checking your sheet...') : t('Take a picture')} icon="camera" onPress={() => scan(true)} disabled={!ready || busy} loading={busy} />
           <Button title={t('Choose from photos')} kind="secondary" icon="images-outline" onPress={() => scan(false)} disabled={!ready || busy} />
           <Text style={[s.body, { fontSize: 13, marginTop: 14 }]}>
-            {t('No sheet? If you signed up for a sponsor’s post in Rally., the sponsor can confirm your hours instead.')}
+            {t('No sheet? If you signed up for a sponsor’s post in Rally, the sponsor can confirm your hours instead.')}
           </Text>
         </FadeIn>
       </ScrollView>

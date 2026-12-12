@@ -118,7 +118,7 @@ export default function ListingScreen({ listing, role, goBack, onChanged, go }) 
             onClose={() => setReporting(false)}
             onReported={() => {
               setReporting(false);
-              setMsg({ tone: 'good', text: t('Thanks for telling us. Rally.’s support team will check this sponsor.') });
+              setMsg({ tone: 'good', text: t('Thanks for telling us. Rally’s support team will check this sponsor.') });
             }}
           />
         </FadeIn>

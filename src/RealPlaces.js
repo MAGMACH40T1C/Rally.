@@ -153,7 +153,7 @@ export default function RealPlaces({ nearby, type, full, onOpen, summaries, save
         />
       ))}
       <Text style={[s.body, { fontSize: 12, marginTop: 8 }]}>
-        Tap a place to rate, save, share, report it, or get reminders. “Volunteer sign-up” opens the sign-up page Rally. found on the
+        Tap a place to rate, save, share, report it, or get reminders. “Volunteer sign-up” opens the sign-up page Rally found on the
         place’s own website. Age rules and openings change, so check it with a trusted adult before you go. Map data {nearby.source}.
       </Text>
     </View>

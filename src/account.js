@@ -1,4 +1,4 @@
-// account.js — the app side of Rally. accounts (see lib/accounts.js on the server).
+// account.js — the app side of Rally accounts (see lib/accounts.js on the server).
 // Only sends the device's random code (never a name, email or phone number).
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
@@ -7,8 +7,8 @@ import { deviceId } from './mine';
 import { t } from './i18n';
 
 export const ACCOUNT_MESSAGES = {
-  not_set_up: 'Accounts aren’t turned on yet: the Rally. database isn’t connected. (Vercel → Storage → Upstash → Connect.)',
-  unavailable: 'Couldn’t reach Rally. right now. Check your internet (and that the Rally. AI helper is running), then try again.',
+  not_set_up: 'Accounts aren’t turned on yet: the Rally database isn’t connected. (Vercel → Storage → Upstash → Connect.)',
+  unavailable: 'Couldn’t reach Rally right now. Check your internet (and that the Rally AI helper is running), then try again.',
 };
 
 // Sends one request. Always resolves to an object with a "status".
@@ -41,7 +41,7 @@ export async function pickPicture({ camera = false, width = 256, quality = 0.7, 
   let result;
   if (camera) {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) throw new Error(t('Rally. needs camera permission to take the picture.'));
+    if (!perm.granted) throw new Error(t('Rally needs camera permission to take the picture.'));
     result = await ImagePicker.launchCameraAsync(options);
   } else {
     result = await ImagePicker.launchImageLibraryAsync(options);

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Rally.",
+    "name": "Rally",
     "slug": "rally",
     "version": "2.0.0",
     "orientation": "portrait",
@@ -19,8 +19,8 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "name": "Rally.",
-      "shortName": "Rally.",
+      "name": "Rally",
+      "shortName": "Rally",
       "themeColor": "#E14D2A",
       "backgroundColor": "#FBF7F3"
     },
@@ -34,8 +34,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Rally. uses your photos to pick a profile picture or an hours sheet.",
-          "cameraPermission": "Rally. uses the camera to scan your signed volunteer hours sheet."
+          "photosPermission": "Rally uses your photos to pick a profile picture or an hours sheet.",
+          "cameraPermission": "Rally uses the camera to scan your signed volunteer hours sheet."
         }
       ]
     ]

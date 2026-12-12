@@ -1,4 +1,4 @@
-// Inbox: news and ratings from Rally. (No messages between people, for safety.)
+// Inbox: news and ratings from Rally (No messages between people, for safety.)
 import { useEffect, useState } from 'react';
 import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { C, Empty, Header, Icon, Note, Stars, s } from '../ui';

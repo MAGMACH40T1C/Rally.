@@ -1,4 +1,4 @@
-// Spanish (español) versions of Rally.'s text. Key = the English text.
+// Spanish (español) versions of Rally's text. Key = the English text.
 // Anything missing here simply shows in English.
 export default {
   // Tabs and main places
@@ -18,8 +18,8 @@ export default {
   // Cover and first page
   'Track your hours. Build your profile. Share your impact.': 'Registra tus horas. Crea tu perfil. Comparte tu impacto.',
   'Tap to start': 'Toca para empezar',
-  'Start Rally.': 'Abrir Rally.',
-  'Welcome to Rally.': 'Bienvenido a Rally.',
+  'Start Rally': 'Abrir Rally',
+  'Welcome to Rally': 'Bienvenido a Rally',
   'Let’s get you set up': 'Vamos a prepararte',
   'I am a...': 'Soy...',
   Student: 'Estudiante',
@@ -118,7 +118,7 @@ export default {
   'Your stars help other volunteers. Sponsors only see the stars.': 'Tus estrellas ayudan a otros voluntarios. Los patrocinadores solo ven las estrellas.',
   'Thanks for rating!': '¡Gracias por calificar!',
   'Report this post': 'Reportar este anuncio',
-  'Thanks. Rally. will hide this post if others report it too.': 'Gracias. Rally. ocultará este anuncio si otras personas también lo reportan.',
+  'Thanks. Rally will hide this post if others report it too.': 'Gracias. Rally ocultará este anuncio si otras personas también lo reportan.',
   'Something went wrong. Please try again.': 'Algo salió mal. Intenta otra vez.',
 
   // Profile
@@ -237,7 +237,7 @@ export default {
   "Change to a new email": "Cambiar a otro correo",
   "Your email or a parent’s email": "Tu correo o el de tu padre o madre",
   "Your email": "Tu correo",
-  "Rally. only keeps a scrambled version of your email for signing in. It’s never shown to anyone.": "Rally. solo guarda una versión codificada de tu correo para iniciar sesión. Nunca se muestra a nadie.",
+  "Rally only keeps a scrambled version of your email for signing in. It’s never shown to anyone.": "Rally solo guarda una versión codificada de tu correo para iniciar sesión. Nunca se muestra a nadie.",
   "Saved with {email}": "Guardada con {email}",
   "Not saved yet": "Aún no guardada",
   "Not saved yet — add an email so you can sign in on a new phone": "Aún no guardada: agrega un correo para entrar en un teléfono nuevo",
@@ -268,11 +268,11 @@ export default {
   "Use an email at your organization’s own website, like name@yourgroup.org. Gmail, Yahoo and Outlook emails can’t prove an organization.": "Usa un correo del sitio web de tu organización, como nombre@tugrupo.org. Los correos de Gmail, Yahoo y Outlook no prueban una organización.",
   "Website or public page": "Sitio web o página pública",
   "Public phone or email of the organization": "Teléfono o correo público de la organización",
-  "So Rally. can check you work there": "Para que Rally. confirme que trabajas ahí",
+  "So Rally can check you work there": "Para que Rally confirme que trabajas ahí",
   "About your organization": "Sobre tu organización",
   "What you do, and the kind of volunteer help you need": "Lo que hacen y el tipo de ayuda que necesitan",
   "Ask for a review": "Pedir una revisión",
-  "This goes to Rally.’s support team, who check the organization by hand.": "Esto llega al equipo de soporte de Rally., que revisa la organización a mano.",
+  "This goes to Rally’s support team, who check the organization by hand.": "Esto llega al equipo de soporte de Rally, que revisa la organización a mano.",
   "Your posts show a “Verified” badge, so families know your organization is real.": "Tus anuncios muestran la insignia “Verificada” para que las familias sepan que tu organización es real.",
   "Verify your organization first": "Primero verifica tu organización",
   "Your organization is being checked": "Estamos revisando tu organización",
@@ -288,7 +288,7 @@ export default {
   "Rude or inappropriate": "Grosero o inapropiado",
   "Something else": "Otra cosa",
   "If someone is in danger, call 911 first.": "Si alguien está en peligro, llama primero al 911.",
-  "Thanks for telling us. Rally.’s support team will check this sponsor.": "Gracias por avisarnos. El equipo de soporte de Rally. revisará a este patrocinador.",
+  "Thanks for telling us. Rally’s support team will check this sponsor.": "Gracias por avisarnos. El equipo de soporte de Rally revisará a este patrocinador.",
   "Help & support": "Ayuda y soporte",
   "Help": "Ayuda",
   "Email us, report a problem": "Escríbenos, reporta un problema",
@@ -299,12 +299,14 @@ export default {
   "Email for our answer (optional)": "Correo para nuestra respuesta (opcional)",
   "Please don’t include your real name, address, school or phone number.": "No incluyas tu nombre real, dirección, escuela ni teléfono.",
   "Send": "Enviar",
-  "Sent! Rally.’s support team will read it soon.": "¡Enviado! El equipo de soporte de Rally. lo leerá pronto.",
+  "Sent! Rally’s support team will read it soon.": "¡Enviado! El equipo de soporte de Rally lo leerá pronto.",
   "Help topics": "Temas de ayuda",
   "Reporting, lost phone, deleting your account, parents": "Reportes, teléfono perdido, borrar tu cuenta, padres",
   "Last updated: {d}": "Última actualización: {d}",
   "Questions? Email {email}": "¿Preguntas? Escribe a {email}",
   "Close": "Cerrar",
+  'App icon': 'Ícono de la app',
+  'The Rally icon changes with your colors.': 'El ícono de Rally cambia con tus colores.',
   // Achievements
   'First Steps': 'Primeros pasos',
   'Log your first volunteer hour.': 'Registra tu primera hora de voluntariado.',
@@ -356,13 +358,13 @@ export default {
   'Take a picture': 'Tomar una foto',
   'Checking your sheet...': 'Revisando tu hoja...',
   'Choose from photos': 'Elegir de tus fotos',
-  'No sheet? If you signed up for a sponsor’s post in Rally., the sponsor can confirm your hours instead.': '¿No tienes hoja? Si te inscribiste en un anuncio en Rally., el patrocinador puede confirmar tus horas.',
+  'No sheet? If you signed up for a sponsor’s post in Rally, the sponsor can confirm your hours instead.': '¿No tienes hoja? Si te inscribiste en un anuncio en Rally, el patrocinador puede confirmar tus horas.',
   'hours added!': '¡horas agregadas!',
   'Total: {n} hours · Level {l}': 'Total: {n} horas · Nivel {l}',
-  'Your picture was checked and then thrown away. Rally. doesn’t keep it.': 'Tu foto se revisó y luego se borró. Rally. no la guarda.',
+  'Your picture was checked and then thrown away. Rally doesn’t keep it.': 'Tu foto se revisó y luego se borró. Rally no la guarda.',
   'See my profile': 'Ver mi perfil',
   'Log more hours': 'Registrar más horas',
-  'Rally. needs camera permission to take the picture.': 'Rally. necesita permiso de la cámara para tomar la foto.',
+  'Rally needs camera permission to take the picture.': 'Rally necesita permiso de la cámara para tomar la foto.',
 
   // Settings
   'Color scheme': 'Colores',
@@ -438,7 +440,7 @@ export default {
   'No phone numbers, emails or links. Volunteers sign up in Rally.': 'Sin teléfonos, correos ni enlaces. Los voluntarios se inscriben en Rally.',
   Category: 'Categoría',
   Address: 'Dirección',
-  'Street, city and state of the public place. Rally. checks it on the map.': 'Calle, ciudad y estado del lugar público. Rally. lo revisa en el mapa.',
+  'Street, city and state of the public place. Rally checks it on the map.': 'Calle, ciudad y estado del lugar público. Rally lo revisa en el mapa.',
   'Like “1100 Kingsbury St, Austin, TX”': 'Como “1100 Kingsbury St, Austin, TX”',
   'Age range': 'Rango de edad',
   FROM: 'DESDE',
@@ -461,14 +463,14 @@ export default {
   'Required when volunteers under 18 can come.': 'Obligatorio si pueden ir menores de 18.',
   'Checking for safety...': 'Revisando la seguridad...',
   'Post it': 'Publicar',
-  'Rally. checks the address on the map and asks AI if the place or activity is unsafe.': 'Rally. revisa la dirección en el mapa y pregunta a la IA si el lugar o la actividad son inseguros.',
+  'Rally checks the address on the map and asks AI if the place or activity is unsafe.': 'Rally revisa la dirección en el mapa y pregunta a la IA si el lugar o la actividad son inseguros.',
   'Rating is private': 'La calificación es privada',
   '{r} from {n} ratings': '{r} de {n} calificaciones',
   'You were banned for 2 weeks': 'Te bloquearon por 2 semanas',
   'You were banned for 2 weeks for falsely using the app.': 'Te bloquearon por 2 semanas por usar la app de forma falsa.',
   Reason: 'Motivo',
   '{n} days left · Ends {d}': 'Quedan {n} días · Termina el {d}',
-  'Your posts are hidden until the ban ends. Rally. only allows safe, real volunteer opportunities at public places.': 'Tus anuncios están ocultos hasta que termine el bloqueo. Rally. solo permite oportunidades reales y seguras en lugares públicos.',
+  'Your posts are hidden until the ban ends. Rally only allows safe, real volunteer opportunities at public places.': 'Tus anuncios están ocultos hasta que termine el bloqueo. Rally solo permite oportunidades reales y seguras en lugares públicos.',
 
   // Kinds of places (short names)
   Library: 'Biblioteca',
@@ -488,8 +490,8 @@ export default {
   'Your places and volunteer days, kept on this device.': 'Tus lugares y días de voluntariado, guardados en este dispositivo.',
 
   // Accounts
-  'Accounts aren’t turned on yet: the Rally. database isn’t connected. (Vercel → Storage → Upstash → Connect.)': 'Las cuentas aún no están activas: la base de datos de Rally. no está conectada.',
-  'Couldn’t reach Rally. right now. Check your internet (and that the Rally. AI helper is running), then try again.': 'No se pudo conectar con Rally. Revisa tu internet (y que el ayudante de IA de Rally. esté abierto) e intenta otra vez.',
+  'Accounts aren’t turned on yet: the Rally database isn’t connected. (Vercel → Storage → Upstash → Connect.)': 'Las cuentas aún no están activas: la base de datos de Rally no está conectada.',
+  'Couldn’t reach Rally right now. Check your internet (and that the Rally AI helper is running), then try again.': 'No se pudo conectar con Rally. Revisa tu internet (y que el ayudante de IA de Rally esté abierto) e intenta otra vez.',
   'Less': 'Menos',
   '{n} out of 5 stars': '{n} de 5 estrellas',
   '{n} stars': '{n} estrellas',

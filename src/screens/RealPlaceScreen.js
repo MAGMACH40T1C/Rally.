@@ -134,7 +134,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
       onReported(place.key);
       setReportMsg({
         text: r.ok
-          ? 'Thanks for keeping Rally. safe. This place is now hidden for you, and it will be checked.'
+          ? 'Thanks for keeping Rally safe. This place is now hidden for you, and it will be checked.'
           : 'This place is now hidden for you. (Reports can’t be sent until the app owner connects a database.)',
       });
     } else setReportMsg({ bad: true, text: r.message });
@@ -195,7 +195,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
           <View style={[s.card, { backgroundColor: C.accentSoft, borderColor: C.accentSoft, marginTop: 12, marginBottom: 0 }]}>
             <IconText
               icon="help-circle-outline"
-              text="Rally. couldn’t find a volunteer sign-up page for this place. A trusted adult can call or visit to ask."
+              text="Rally couldn’t find a volunteer sign-up page for this place. A trusted adult can call or visit to ask."
               color={C.accent}
               size={14}
             />
@@ -216,7 +216,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
         {panel === 'event' ? (
           <View style={[s.card, { marginTop: 14 }]}>
             <Text style={{ fontSize: 16, fontWeight: '700', color: C.ink }}>Add a volunteer day you signed up for</Text>
-            <Text style={[s.body, { fontSize: 14 }]}>Rally. will remind you before it starts.</Text>
+            <Text style={[s.body, { fontSize: 14 }]}>Rally will remind you before it starts.</Text>
             <Stepper label="Day" value={when.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} onMinus={() => shiftDay(-1)} onPlus={() => shiftDay(1)} />
             <Stepper label="Time" value={when.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })} onMinus={() => shiftTime(-30)} onPlus={() => shiftTime(30)} />
             <Stepper label="Hours" value={`${hours} hour${hours > 1 ? 's' : ''}`} onMinus={() => setHours((h) => Math.max(1, h - 1))} onPlus={() => setHours((h) => Math.min(8, h + 1))} />

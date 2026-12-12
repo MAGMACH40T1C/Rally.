@@ -1,4 +1,4 @@
-// Vercel function: the web version of Rally. asks the AI through here.
+// Vercel function: the web version of Rally asks the AI through here.
 // The AI key comes from getKey() on the server, which uses the KEYGEN_URL and
 // KEYGEN_TOKEN environment variables. The key never reaches the app.
 

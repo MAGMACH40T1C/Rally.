@@ -1,4 +1,4 @@
-// Shared colors, icons and building blocks for every Rally. screen.
+// Shared colors, icons and building blocks for every Rally screen.
 // Design: warm Sunset colors by default (switchable in Settings), clean line
 // icons (Ionicons) instead of emojis.
 import { useRef } from 'react';

@@ -1,4 +1,4 @@
-// Rally.'s trusted list lives in places.json, so the app, the local AI helper
+// Rally's trusted list lives in places.json, so the app, the local AI helper
 // and the online Vercel function all use exactly the same list.
 // The AI may ONLY pick from these places. Ages are typical starting points;
 // every location sets its own rules, so the app always says to check.
