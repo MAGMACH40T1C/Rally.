@@ -9,6 +9,7 @@ import Avatar, { LevelPill, TagPill } from '../Avatar';
 import { ListingCard } from '../Listings';
 import { SLOGAN } from './CoverScreen';
 import { t } from '../i18n';
+import { ParentNotice } from './TrustScreens';
 
 // A few real nearby places, confirmed volunteer pages first.
 function topNearby(nearby) {
@@ -74,7 +75,7 @@ function MyProgress({ account, go }) {
   );
 }
 
-export default function HomeScreen({ go, profile, nearby, events, editProfile, account, listings, reloadListings, role }) {
+export default function HomeScreen({ go, profile, nearby, events, editProfile, account, listings, reloadListings, role, onAccount }) {
   const picks = topNearby(nearby);
   const next = upcoming(events)[0];
   const [refreshing, setRefreshing] = useState(false);
@@ -120,6 +121,9 @@ export default function HomeScreen({ go, profile, nearby, events, editProfile, a
         </View>
         <MyProgress account={account} go={go} />
       </FadeIn>
+      <View style={{ marginTop: 12 }}>
+        <ParentNotice account={account} onAccount={onAccount} />
+      </View>
 
       {next ? (
         <FadeIn index={1}>

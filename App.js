@@ -27,6 +27,7 @@ import InboxScreen from './src/screens/InboxScreen';
 import LogHoursScreen from './src/screens/LogHoursScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import ListingScreen from './src/screens/ListingScreen';
+import { LegalScreen, SaveAccountScreen, SignInScreen, SupportScreen, VerifyOrgScreen } from './src/screens/TrustScreens';
 import { BanScreen, NewPostScreen, PostDetailScreen, PublicProfileScreen, SponsorPostsScreen, VolunteersScreen } from './src/screens/SponsorScreens';
 import { loadMine, placeKey, saveEvents, saveFavorites, saveHidden, saveRatings } from './src/mine';
 import { getSummaries } from './src/community';
@@ -242,13 +243,14 @@ export default function App() {
   }
 
   // ---------- the first page (and editing it later) ----------
-  async function finishWelcome(p) {
+  async function finishWelcome(p, parentEmail) {
     setWelcomeBusy(true);
     setWelcomeProblem(null);
-    const r = await accountCall('setup', { role: p.role, nickname: p.nickname, ageGroup: p.ageGroup });
+    const r = await accountCall('setup', { role: p.role, nickname: p.nickname, ageGroup: p.ageGroup, ...(parentEmail ? { parentEmail } : {}) });
     setWelcomeBusy(false);
-    // A rule problem (like a nickname that isn't allowed): stay and show it.
-    if (r.status === 'error') return setWelcomeProblem(r.message);
+    // A rule problem (like a nickname that isn't allowed, or the parent email
+    // couldn't be sent): stay and show it.
+    if (['error', 'needs_parent', 'email_not_set_up'].includes(r.status)) return setWelcomeProblem(r.message);
     setAccountStatus(r);
     if (r.status === 'ok') {
       setAccount(r.account);
@@ -270,6 +272,16 @@ export default function App() {
     setEditing(null);
     setPhase('app');
     success();
+  }
+
+  // Signed in on this device with an email: bring back nickname and account type,
+  // then ask for the ZIP or city again (that never leaves the device).
+  function signedIn(a) {
+    setAccount(a);
+    setAccountStatus({ status: 'ok' });
+    setProfile({ ...EMPTY_PROFILE, role: a.role, nickname: a.nickname, ageGroup: a.ageGroup || '', location: null });
+    direction.current = 'back';
+    setPhase('welcome');
   }
 
   async function deleteAccount() {
@@ -413,7 +425,7 @@ export default function App() {
       case 'inbox':
         return <InboxScreen onSeen={() => setAccount((a) => (a ? { ...a, unread: 0 } : a))} />;
       case 'profile':
-        return <ProfileScreen account={account} accountStatus={accountStatus} profile={profile} role={role} go={go} refresh={refreshAll} />;
+        return <ProfileScreen account={account} accountStatus={accountStatus} profile={profile} role={role} go={go} refresh={refreshAll} onAccount={onAccount} />;
       case 'edit-profile':
         return account ? <EditProfileScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
       case 'frames':
@@ -444,10 +456,19 @@ export default function App() {
               if (r.status === 'ok') setAccount(r.account);
             }}
             editBasics={() => setEditing('basics')}
+            go={go}
             switchRole={() => setEditing('role')}
             deleteAccount={deleteAccount}
           />
         );
+      case 'save-account':
+        return account ? <SaveAccountScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
+      case 'verify-org':
+        return account ? <VerifyOrgScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
+      case 'support':
+        return <SupportScreen goBack={goBack} go={go} />;
+      case 'legal':
+        return <LegalScreen doc={top.doc} goBack={goBack} />;
       case 'public-profile':
         return <PublicProfileScreen person={top.person} goBack={goBack} />;
       // Sponsors
@@ -456,6 +477,8 @@ export default function App() {
       case 'new-post':
         return (
           <NewPostScreen
+            account={account}
+            go={go}
             goBack={backIfAny}
             onPosted={() => {
               success();
@@ -481,6 +504,7 @@ export default function App() {
             role={role}
             listings={listings}
             reloadListings={() => Promise.all([loadListings(), refreshAccount()])}
+            onAccount={onAccount}
             editProfile={() => setEditing('basics')}
           />
         );
@@ -500,8 +524,36 @@ export default function App() {
         }}
       />
     );
+  else if (phase === 'signin')
+    screen = (
+      <SignInScreen
+        goBack={() => {
+          direction.current = 'back';
+          setPhase('welcome');
+        }}
+        onSignedIn={signedIn}
+      />
+    );
   else if (phase === 'welcome' || editing)
-    screen = <WelcomeScreen profile={editing === 'role' ? { ...profile, role: '' } : profile} onDone={finishWelcome} saving={welcomeBusy} problem={welcomeProblem} />;
+    screen = (
+      <WelcomeScreen
+        key={`${profile.role}|${profile.nickname}`}
+        profile={editing === 'role' ? { ...profile, role: '' } : profile}
+        onDone={finishWelcome}
+        saving={welcomeBusy}
+        problem={welcomeProblem}
+        parentDone={Boolean(account && account.role === 'student' && account.ageGroup === '11-12')}
+        onSignIn={
+          editing
+            ? null
+            : () => {
+                direction.current = 'forward';
+                setWelcomeProblem(null);
+                setPhase('signin');
+              }
+        }
+      />
+    );
   else if (ban) screen = <BanScreen ban={ban} />;
   else {
     showTabs = true;

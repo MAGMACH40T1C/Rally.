@@ -21,6 +21,14 @@
     "api/account.js": {
       "includeFiles": "{BRIEF.md,NOTES.md,src/data/places.json,ai/**}",
       "maxDuration": 60
+    },
+    "api/consent.js": {
+      "includeFiles": "{BRIEF.md,NOTES.md,src/data/places.json,ai/**}",
+      "maxDuration": 30
+    },
+    "api/admin.js": {
+      "includeFiles": "{BRIEF.md,NOTES.md,src/data/places.json,ai/**}",
+      "maxDuration": 30
     }
   },
   "rewrites": [

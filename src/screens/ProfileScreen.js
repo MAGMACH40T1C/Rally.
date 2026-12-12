@@ -9,6 +9,7 @@ import { LEVEL_HOURS, MAX_LEVEL } from '../../lib/progress';
 import { categoryName, niceDate } from '../Listings';
 import { t } from '../i18n';
 import { Collapsible, FrameRows, TagRows, frameSummary, tagSummary } from '../Collections';
+import { ParentNotice } from './TrustScreens';
 
 function Stat({ value, label, icon }) {
   return (
@@ -30,6 +31,14 @@ function HoursCounter({ hours }) {
   return shown;
 }
 
+function PressCardNote({ onPress }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={t('Save my account')}>
+      <Note icon="shield-checkmark-outline" text={t('Your account only lives on this phone. Tap to save it with an email, so you don’t lose your hours.')} />
+    </Pressable>
+  );
+}
+
 function ProgressBar({ progress }) {
   const v = useCountUp(progress, 1100);
   return (
@@ -39,7 +48,7 @@ function ProgressBar({ progress }) {
   );
 }
 
-export default function ProfileScreen({ account, accountStatus, profile, go, refresh, role }) {
+export default function ProfileScreen({ account, accountStatus, profile, go, refresh, role, onAccount }) {
   const [refreshing, setRefreshing] = useState(false);
   const [showTags, setShowTags] = useState(false);
   const [showFrames, setShowFrames] = useState(false);
@@ -111,6 +120,10 @@ export default function ProfileScreen({ account, accountStatus, profile, go, ref
           </GradientCard>
         </FadeIn>
 
+        <ParentNotice account={a} onAccount={onAccount} />
+        {!a.emailMasked && !a.needsParent ? (
+          <PressCardNote onPress={() => go('save-account')} />
+        ) : null}
         {!sponsor ? (
           <FadeIn index={1}>
             <View style={s.card}>
@@ -235,6 +248,9 @@ export default function ProfileScreen({ account, accountStatus, profile, go, ref
           <Text style={[s.section, { marginTop: 18, marginBottom: 10 }]}>{t('More')}</Text>
           <View style={s.group}>
             <Row icon="create-outline" title={t('Edit profile')} detail={t('Picture and bio')} onPress={() => go('edit-profile')} />
+            <Row icon="shield-checkmark-outline" title={t('Save my account')} detail={a.emailMasked ? t('Saved with {email}', { email: a.emailMasked }) : t('Not saved yet')} onPress={() => go('save-account')} />
+            {sponsor ? <Row icon="business-outline" title={t('Verify my organization')} detail={a.orgVerified ? `${t('Verified')} · ${a.orgDomain || a.orgName}` : t('Needed before you can post')} onPress={() => go('verify-org')} /> : null}
+            <Row icon="help-buoy-outline" title={t('Help & support')} onPress={() => go('support')} />
             {!sponsor ? <Row icon="sparkles-outline" title={t('Frames & tags')} detail={t('Show off your level')} onPress={() => go('frames')} /> : null}
             {!sponsor ? <Row icon="heart-outline" title={t('Saved places & volunteer days')} onPress={() => go('saved')} /> : null}
             {!sponsor ? <Row icon="shield-checkmark-outline" title={t('Safety tips')} onPress={() => go('safety')} /> : null}

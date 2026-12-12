@@ -19,7 +19,8 @@ module.exports = async function handler(req, res) {
   if (tooMany(ip)) return res.status(429).json({ status: 'error', message: 'Too many requests. Wait a minute.' });
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-    const answer = await handle(body);
+    const host = req.headers['x-forwarded-host'] || req.headers.host;
+    const answer = await handle(body, { origin: process.env.PUBLIC_URL || `https://${host}` });
     if (answer.fix) console.log('Key service problem:', answer.message, '| fix:', answer.fix);
     if (answer.log) console.log('Account problem:', answer.log);
     const { fix, log, ...forScreen } = answer;

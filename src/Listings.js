@@ -39,7 +39,7 @@ export function ListingCard({ l, onPress, index = 0, right }) {
           <IconTile name={categoryIcon(l.category)} />
           <View style={{ flex: 1, marginLeft: 12 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
-              <Badge text={t('Sponsor post')} icon="shield-checkmark" color={C.green} bg={C.greenSoft} />
+              <Badge text={l.verified ? t('Verified sponsor') : t('Sponsor post')} icon="shield-checkmark" color={C.green} bg={C.greenSoft} />
               {l.signedUp ? <View style={{ marginLeft: 6 }}><Badge text={t('Signed up')} icon="checkmark" /></View> : null}
             </View>
             <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }} numberOfLines={2}>

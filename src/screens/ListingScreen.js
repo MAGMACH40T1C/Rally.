@@ -7,11 +7,13 @@ import { FadeIn, success, warn } from '../feel';
 import { accountCall } from '../account';
 import { Facts, agesText, categoryName } from '../Listings';
 import { t } from '../i18n';
+import { ReportSponsorModal } from './TrustScreens';
 
 export default function ListingScreen({ listing, role, goBack, onChanged, go }) {
   const [l, setL] = useState(listing);
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState(null);
+  const [reporting, setReporting] = useState(false);
   const left = Math.max(0, l.spots - (l.taken || 0));
 
   async function run(action, extra, okText) {
@@ -45,7 +47,7 @@ export default function ListingScreen({ listing, role, goBack, onChanged, go }) 
               {t('by {org}', { org: l.org })} · {agesText(l)}
             </Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 10 }}>
-              <IconText icon="shield-checkmark" text={t('Checked for safety by Rally.')} color="#fff" bold size={13} />
+              <IconText icon="shield-checkmark" text={l.orgDomain ? t('Verified organization · {d}', { d: l.orgDomain }) : t('Verified organization')} color="#fff" bold size={13} />
             </View>
           </GradientCard>
         </FadeIn>
@@ -109,12 +111,15 @@ export default function ListingScreen({ listing, role, goBack, onChanged, go }) 
               )}
             </>
           )}
-          <Button
-            title={t('Report this post')}
-            kind="ghost"
-            icon="flag-outline"
-            disabled={busy !== ''}
-            onPress={() => run('report-listing', {}, t('Thanks. Rally. will hide this post if others report it too.'))}
+          <Button title={t('Report this sponsor')} kind="ghost" icon="flag-outline" disabled={busy !== ''} onPress={() => setReporting(true)} />
+          <ReportSponsorModal
+            listing={l}
+            visible={reporting}
+            onClose={() => setReporting(false)}
+            onReported={() => {
+              setReporting(false);
+              setMsg({ tone: 'good', text: t('Thanks for telling us. Rally.’s support team will check this sponsor.') });
+            }}
           />
         </FadeIn>
       </ScrollView>

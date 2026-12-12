@@ -5,6 +5,7 @@ import { FadeIn, tap } from '../feel';
 import { checkLocation, nicknameProblem } from '../data/profile';
 import { AGE_GROUPS } from '../data/checklist';
 import { t } from '../i18n';
+import { LegalModal } from './TrustScreens';
 
 export const ROLES = [
   { id: 'student', icon: 'school', title: 'Student', text: 'Ages 11–17. Find volunteer places for your age, track your hours, level up.' },
@@ -21,7 +22,10 @@ function nameProblem(text, role) {
 }
 
 // The first page: who you are (Student / Adult / Sponsor), nickname and general location.
-export default function WelcomeScreen({ profile, onDone, saving, problem }) {
+// parentDone: this account was already approved by a parent (after signing in).
+export default function WelcomeScreen({ profile, onDone, saving, problem, onSignIn, parentDone }) {
+  const [parentEmail, setParentEmail] = useState('');
+  const [legal, setLegal] = useState(null);
   const [role, setRole] = useState(profile.role || '');
   const [ageGroup, setAgeGroup] = useState(profile.ageGroup || '');
   const [nickname, setNickname] = useState(profile.nickname || '');
@@ -32,11 +36,13 @@ export default function WelcomeScreen({ profile, onDone, saving, problem }) {
   const nickError = nick ? nameProblem(nick, role) : role === 'sponsor' ? 'Please add a name for your team.' : 'Please pick a nickname.';
   const loc = checkLocation(place);
   const roleError = !role ? 'Please pick Student, Adult or Sponsor.' : role === 'student' && !ageGroup ? 'Please pick your age group.' : null;
-  const canGo = !roleError && !nickError && !loc.problem;
+  const needsParentEmail = role === 'student' && ageGroup === '11-12' && !parentDone;
+  const parentError = needsParentEmail && !/^\S+@\S+\.\S+$/.test(parentEmail.trim()) ? 'Please type a parent’s or guardian’s email.' : null;
+  const canGo = !roleError && !nickError && !loc.problem && !parentError;
 
   function next() {
     setTried(true);
-    if (canGo) onDone({ role, ageGroup: role === 'student' ? ageGroup : '', nickname: nick, location: loc.location });
+    if (canGo) onDone({ role, ageGroup: role === 'student' ? ageGroup : '', nickname: nick, location: loc.location }, needsParentEmail ? parentEmail.trim() : '');
   }
 
   const err = (text) => <IconText icon="alert-circle" text={t(text)} color={C.accent} bold style={{ marginTop: 6 }} />;
@@ -83,6 +89,29 @@ export default function WelcomeScreen({ profile, onDone, saving, problem }) {
                 <Chip key={g.id} label={g.label} selected={ageGroup === g.id} onPress={() => setAgeGroup(g.id)} />
               ))}
             </View>
+            {needsParentEmail ? (
+              <FadeIn>
+                <View style={[s.card, { borderColor: C.star, backgroundColor: '#FFF7DD', marginTop: 4 }]}>
+                  <IconText icon="people" text={t('Kids under 13 need a parent’s OK')} color="#7A5200" bold />
+                  <Text style={[s.body, { fontSize: 13.5, color: C.ink, marginTop: 4 }]}>
+                    {t('A US law (COPPA) says a parent or guardian must approve before you add a picture, bio or hours. We’ll email them a link. You can still look around while you wait.')}
+                  </Text>
+                  <TextInput
+                    value={parentEmail}
+                    onChangeText={setParentEmail}
+                    placeholder={t('Parent’s or guardian’s email')}
+                    placeholderTextColor={C.faint}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    maxLength={120}
+                    style={[s.input, { marginTop: 10 }]}
+                    accessibilityLabel={t('Parent’s or guardian’s email')}
+                  />
+                  {tried && parentError ? err(parentError) : null}
+                </View>
+              </FadeIn>
+            ) : null}
           </FadeIn>
         ) : null}
         {tried && roleError ? err(roleError) : null}
@@ -131,6 +160,19 @@ export default function WelcomeScreen({ profile, onDone, saving, problem }) {
       {problem ? <View style={{ marginTop: 12 }}>{err(problem)}</View> : null}
       <View style={{ height: 12 }} />
       <Button title={t('Continue')} icon="arrow-forward" onPress={next} loading={saving} disabled={saving} />
+      <Text style={{ fontSize: 12.5, color: C.soft, textAlign: 'center', marginTop: 12, lineHeight: 18 }}>
+        {t('By continuing, you agree to the')}{' '}
+        <Text style={{ color: C.brand, fontWeight: '700' }} onPress={() => setLegal('terms')} accessibilityRole="link">
+          {t('Terms of use')}
+        </Text>{' '}
+        {t('and')}{' '}
+        <Text style={{ color: C.brand, fontWeight: '700' }} onPress={() => setLegal('privacy')} accessibilityRole="link">
+          {t('Privacy policy')}
+        </Text>
+        .
+      </Text>
+      {onSignIn ? <Button title={t('Already have an account? Sign in')} kind="ghost" icon="log-in-outline" onPress={onSignIn} /> : null}
+      <LegalModal doc={legal} onClose={() => setLegal(null)} />
     </ScrollView>
   );
 }

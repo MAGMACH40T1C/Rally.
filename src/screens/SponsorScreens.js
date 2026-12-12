@@ -53,6 +53,15 @@ export function SponsorPostsScreen({ account, posts, reload, go }) {
             </View>
             <Button title={t('Post an opportunity')} icon="add-circle" kind="light" onPress={() => go('new-post')} style={{ marginTop: 16 }} />
           </GradientCard>
+          {account && !account.orgVerified ? (
+            <Pressable onPress={() => go('verify-org')} accessibilityRole="button">
+              <Note
+                icon="shield-checkmark-outline"
+                text={account.orgReview === 'pending' ? t('Rally. is checking your organization. You can post when it’s verified.') : t('Verify your organization before posting. Tap here — it takes a minute with a work email.')}
+              />
+            </Pressable>
+          ) : null}
+          {account && account.onHold ? <Note tone="danger" icon="alert-circle" text={t('Your posts are hidden while Rally. reviews reports about them. Rally. will email you.')} /> : null}
           {todo ? (
             <Pressable onPress={() => go('volunteers')} accessibilityRole="button">
               <Note icon="alert-circle" text={t('{n} volunteers are waiting for hours or a rating.', { n: todo })} />
@@ -244,7 +253,21 @@ function Field({ label, children, hint }) {
   );
 }
 
-export function NewPostScreen({ onPosted, onBanned, goBack }) {
+// Shown instead of the form until the organization is verified.
+function VerifyFirst({ account, go }) {
+  const pending = account && account.orgReview === 'pending';
+  return (
+    <Empty
+      icon="shield-checkmark-outline"
+      title={pending ? t('Your organization is being checked') : t('Verify your organization first')}
+      text={pending ? t('Rally. will message your Inbox when it’s done. You can post right after.') : t('Kids see these posts, so only real, checked organizations can post. It takes a minute with a work email.')}
+    >
+      <Button title={pending ? t('See status') : t('Verify my organization')} icon="shield-checkmark" onPress={() => go('verify-org')} />
+    </Empty>
+  );
+}
+
+export function NewPostScreen({ onPosted, onBanned, goBack, account, go }) {
   const [p, setP] = useState(EMPTY_POST);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
@@ -263,6 +286,9 @@ export function NewPostScreen({ onPosted, onBanned, goBack }) {
       success();
       setP(EMPTY_POST);
       onPosted(r.listing);
+    } else if (r.status === 'needs_verification') {
+      warn();
+      go('verify-org');
     } else if (r.status === 'banned') {
       warn();
       onBanned(r);
@@ -270,6 +296,17 @@ export function NewPostScreen({ onPosted, onBanned, goBack }) {
       warn();
       setMsg(r.message || t('Something went wrong. Please try again.'));
     }
+  }
+
+  if (account && !account.orgVerified) {
+    return (
+      <View style={s.screen}>
+        <Header title={t('New post')} onBack={goBack} />
+        <ScrollView contentContainerStyle={s.pad}>
+          <VerifyFirst account={account} go={go} />
+        </ScrollView>
+      </View>
+    );
   }
 
   return (

@@ -18,7 +18,7 @@ function Group({ title, children, index }) {
   );
 }
 
-export default function SettingsScreen({ settings, setSettings, account, onHideRating, goBack, editBasics, switchRole, deleteAccount, role }) {
+export default function SettingsScreen({ settings, setSettings, account, onHideRating, goBack, editBasics, switchRole, deleteAccount, role, go }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const set = (k, v) => setSettings({ ...settings, [k]: v });
@@ -125,12 +125,27 @@ export default function SettingsScreen({ settings, setSettings, account, onHideR
         </Group>
 
         <Group title={t('Account')} index={5}>
+          <Row
+            icon="shield-checkmark-outline"
+            title={t('Save my account')}
+            detail={account && account.emailMasked ? t('Saved with {email}', { email: account.emailMasked }) : t('Not saved yet — add an email so you can sign in on a new phone')}
+            onPress={() => go('save-account')}
+          />
+          {role === 'sponsor' ? (
+            <Row icon="business-outline" title={t('Verify my organization')} detail={account && account.orgVerified ? t('Verified') : t('Needed before you can post')} onPress={() => go('verify-org')} />
+          ) : null}
           <Row icon="person-outline" title={t('Nickname & area')} detail={t('Change your nickname or ZIP / city')} onPress={editBasics} />
           <Row icon="swap-horizontal-outline" title={t('Switch account type')} detail={t('Student, Adult or Sponsor')} onPress={switchRole} />
           <Row icon="trash-outline" title={t('Delete my account')} detail={t('Removes your profile, hours and inbox')} danger onPress={() => setConfirmDelete(true)} last />
         </Group>
 
-        <FadeIn index={6}>
+        <Group title={t('Help')} index={6}>
+          <Row icon="help-buoy-outline" title={t('Help & support')} detail={t('Email us, report a problem')} onPress={() => go('support')} />
+          <Row icon="lock-closed-outline" title={t('Privacy policy')} onPress={() => go('legal', { doc: 'privacy' })} />
+          <Row icon="document-text-outline" title={t('Terms of use')} onPress={() => go('legal', { doc: 'terms' })} last />
+        </Group>
+
+        <FadeIn index={7}>
           <View style={{ alignItems: 'center', marginTop: 20 }}>
             <Text style={{ fontWeight: '900', fontSize: 18, color: C.brand }}>Rally.</Text>
             <Text style={{ fontSize: 13, color: C.soft, textAlign: 'center', marginTop: 4 }}>{t(SLOGAN)}</Text>

@@ -1,7 +1,11 @@
 // Vercel function: finds real places near the student's ZIP or city.
-// Uses free map data (Zippopotam.us + OpenStreetMap). The AI is not involved.
+// Uses Geoapify when GEOAPIFY_API_KEY is set (made for apps), otherwise free
+// map data (Zippopotam.us + OpenStreetMap). The AI is not involved.
 
-const { findNearby } = require('../lib/nearby');
+const { findNearby, setSharedCache } = require('../lib/nearby');
+const store = require('../lib/store');
+
+setSharedCache(store.dayCache()); // the same ZIP is searched once a day for everyone
 const { checkVolunteerPages } = require('../lib/volunteer');
 
 const recent = new Map();

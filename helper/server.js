@@ -14,6 +14,7 @@ const { findNearby } = require('../lib/nearby');
 const { checkVolunteerPages } = require('../lib/volunteer');
 const community = require('../lib/community');
 const accounts = require('../lib/accounts');
+const pages = require('../lib/pages');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = 3001;
@@ -28,11 +29,12 @@ function report(message) {
   } catch {}
 }
 
-// Load KEYGEN_URL and KEYGEN_TOKEN from .env so getKey() can use them.
+// Load settings from .env: KEYGEN_URL and KEYGEN_TOKEN (for getKey()), plus the
+// optional email settings (SMTP_USER, SMTP_PASS…) and map key (GEOAPIFY_API_KEY).
 function loadKeygenSettings() {
   try {
     for (const l of fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split(/\r?\n/)) {
-      const m = l.match(/^\s*(KEYGEN_URL|KEYGEN_TOKEN)\s*=\s*(.*)$/);
+      const m = l.match(/^\s*(KEYGEN_URL|KEYGEN_TOKEN|SMTP_USER|SMTP_PASS|SMTP_HOST|SMTP_PORT|MAIL_FROM|SUPPORT_EMAIL|GEOAPIFY_API_KEY)\s*=\s*(.*)$/);
       if (m) process.env[m[1]] = m[2].trim().replace(/^["']|["']$/g, '');
     }
   } catch {}
@@ -91,10 +93,27 @@ const server = http.createServer(async (req, res) => {
       return send(res, 502, { status: 'unavailable' });
     }
   }
+  // Pages opened from emails: parent permission and support reviews.
+  const pageUrl = new URL(req.url, 'http://localhost');
+  if (['/api/consent', '/api/admin'].includes(pageUrl.pathname) && ['GET', 'POST'].includes(req.method)) {
+    try {
+      loadKeygenSettings();
+      const params = Object.fromEntries(pageUrl.searchParams);
+      if (req.method === 'POST') Object.assign(params, Object.fromEntries(new URLSearchParams(await readBody(req, 5000))));
+      const make = pageUrl.pathname === '/api/consent' ? pages.consentPage : pages.adminPage;
+      const out = await make(req.method, params);
+      res.writeHead(out.status, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(out.html);
+    } catch (e) {
+      report(`Page problem: ${e.message}`);
+      res.writeHead(500, { 'Content-Type': 'text/plain' });
+      return res.end('Something went wrong.');
+    }
+  }
   if (req.method === 'POST' && (req.url === '/account' || req.url === '/api/account')) {
     try {
       loadKeygenSettings(); // the safety checks use getKey()
-      const answer = await accounts.handle(JSON.parse(await readBody(req, 3000000)));
+      const answer = await accounts.handle(JSON.parse(await readBody(req, 3000000)), { origin: `http://${req.headers.host || 'localhost:3001'}` });
       if (answer.fix) report(`Key service problem: ${answer.message} | fix: ${answer.fix}`);
       if (answer.log) report(`Account problem: ${answer.log}`);
       const { fix, log, ...forScreen } = answer;

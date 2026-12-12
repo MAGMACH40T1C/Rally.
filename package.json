@@ -14,6 +14,7 @@
     "expo-linear-gradient": "~58.0.4",
     "expo-notifications": "~58.1.9",
     "expo-status-bar": "~58.0.5",
+    "nodemailer": "^7.0.13",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -26,7 +27,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "helper": "node helper/server.js",
-    "reports": "node tools/show-reports.js"
+    "reports": "node tools/show-reports.js",
+    "legal": "node tools/make-legal-pages.js"
   },
   "private": true,
   "devDependencies": {

@@ -139,8 +139,37 @@ People can report a post; 2 reports hide it.
 
 **Tested** (with stand-ins for OpenAI, MindDo and the maps, since the build computer can't reach them): all three roles end to end in a browser (34 checks: tabs, posting, home address refused, dangerous post → 2-week ban that stays after reopening, sign-up, picture warning + upload, bio rules, sheet scan + reuse blocked, sponsor confirm + 5 stars → Inbox, Level 2, mutual rating, hidden rating, colors, Spanish), plus server tests for every rule. Web and Android builds work.
 
+## Version 3: ready for the app stores (added 2026-12-12)
+**Privacy policy, terms, support.** The text lives in `src/data/legal.js` (the app shows it in Settings → Help: Help & support, Privacy policy, Terms of use, and on the first page). `npm run legal` turns it into web pages: `public/privacy.html`, `public/terms.html`, `public/support.html`. Online they are at `https://YOUR-SITE/privacy`, `/terms` and `/support` — paste these links into the App Store and Google Play. Support email: seanlicat910@gmail.com. (The policy was written to match exactly what Rally. does, but it isn't legal advice: have a parent, teacher or lawyer read it before publishing.)
+
+**Under 13 (COPPA).** Picking Student + 11–12 asks for a parent's or guardian's email. Rally. emails them a link (`/api/consent?t=…`) to a page that explains what Rally. keeps, with "I approve" and "Don't approve (delete the account)" buttons. Until a parent approves, the kid can browse places, matches and posts, and pick a built-in picture, but can't upload a picture, write a bio, scan hours sheets, sign up or rate. The app shows "Waiting for a parent's permission" with Send again / Change email. The parent's email is kept only until they answer (up to 14 days); after approving, only a scrambled version is kept so it can be used to sign in on a new device.
+
+**Sponsor verification.** New sponsors can't post until their organization is verified (Profile or Settings → Verify my organization):
+- Work email: an email at the organization's own website (Gmail, Yahoo, Outlook… are refused; Rally. checks the website exists) → 6-digit code → verified.
+- Manual review: organization name, website, a public phone/email and a description go to the support email with a "Review this sponsor" link (`/api/admin?t=…`) where you press Approve or Deny.
+Posts show "Verified organization · domain". Old posts from before verification are hidden.
+
+**Report a sponsor.** On a post: "Report this sponsor" → reason (unsafe, fake, asked for personal info, rude, other) + optional note (personal info blocked). Each report emails support with a review link (Ban for 2 weeks / Remove verification / It's fine). After 3 different people report a sponsor, their posts are hidden and they can't post until you review.
+
+**Save my account / Sign in.** Profile → Save my account: email → code. Rally. keeps only a scrambled version (hash) of the email plus a hidden one like "s***@gmail.com". On a new phone: first page → "Already have an account? Sign in" → email → code → the old account (hours, levels, badges) comes back; then type the ZIP/city again (it never leaves the device). One email = one account. Deleting the account removes the email link.
+
+**Help & support.** Settings → Help & support: email button, a message form (goes to the support email; optional reply email), help topics, privacy policy and terms.
+
+**Emails: what you need to set up.** Rally. sends emails through a Gmail account:
+1. Use a Gmail for Rally. (it can be the support Gmail). Turn on 2-Step Verification (Google Account → Security).
+2. Google Account → Security → App passwords → make one called "Rally.". Copy the 16-letter password.
+3. Vercel → rally → Settings → Environment Variables: add `SMTP_USER` = the Gmail address and `SMTP_PASS` = the app password. Redeploy. On your computer, add the same two lines to `.env`.
+Never paste them in a chat or put them on GitHub. Without these, emails online say "Rally.'s email isn't set up yet" (11–12 sign-ups, saving accounts and sponsor verification need it). On your computer without them, emails are written to `email-outbox.txt` so you can test codes and links.
+Optional: `PUBLIC_URL` (like https://rally.vercel.app) if links in emails should use a different address; `SUPPORT_EMAIL` to change where reports go.
+
+**Maps for lots of users.** Nominatim's free service only allows light use. Make a free Geoapify account (geoapify.com → API key; free plan 3,000 searches a day) and add `GEOAPIFY_API_KEY` in Vercel (and `.env`). Then the server uses Geoapify for nearby places, ZIP/city lookups and checking sponsor addresses. Without it, it still uses Nominatim. Either way, answers are kept in the database for a day per ZIP/city, so each area is searched at most once a day for everyone.
+
+**Tested** with stand-ins: 50 server checks (verification, manual review, bans, sign-in on a new device, parent permission allow/deny, reports and hiding, support, deleting) + 3 Geoapify checks + 28 browser checks (privacy/terms/support pages, terms from the first page, sponsor must verify, Gmail refused, work-email code, post, 11–12 parent email + waiting + parent approves on the web page, report a sponsor, save account, support message, sign in on a new device). Web and Android builds work. The real Gmail sending and Geoapify haven't been tried yet (the build computer can't reach them).
+
 ## What's next
 - Connect Upstash in Vercel so accounts work on the live site (steps above).
+- Add SMTP_USER + SMTP_PASS (Gmail app password) and GEOAPIFY_API_KEY in Vercel (Version 3 steps).
+- Have an adult read the privacy policy and terms before publishing.
 - Try the AI checks with real pictures (hours sheets, profile pictures) and real sponsor posts.
 - Test with real students and fix anything confusing.
 

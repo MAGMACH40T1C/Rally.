@@ -113,6 +113,8 @@ export function Button({ title, onPress, disabled, kind = 'primary', style, load
     <Animated.View style={[{ transform: [{ scale: press.scale }] }, style]}>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityState={{ disabled: Boolean(disabled), busy: Boolean(loading) }}
         onPress={() => {
           tap();
           onPress && onPress();
