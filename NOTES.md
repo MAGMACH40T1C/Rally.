@@ -171,6 +171,9 @@ Optional: `PUBLIC_URL` (like https://rally.vercel.app) if links in emails should
 - The app icon is a white "R" on the color-scheme gradient (no dot). Inside the app, the icon (cover, Home, Settings) is drawn in the current colors, so it changes when you pick a new color scheme. Settings → Color scheme shows each scheme with its matching icon. On the website, the browser tab icon changes too.
 - The phone's home-screen icon stays Sunset: Expo Go can't change it. A store version could offer matching icons with an "alternate app icons" plugin (and iPhones show a small pop-up when the icon changes).
 
+## Agree before starting (2026-12-12)
+Like other apps, the very first screen (before the cover) is **"Before you start"**: six short points about privacy and safety, then the full Privacy policy and Terms of use to read inside the app. You must scroll to the end of both, tick "I have read and agree… (if I'm under 18, I've read them with a parent or guardian)", and tap **Agree and continue**. "Decline" shows "You need to agree to use Rally" (with Read them again / email support). The agreed version is saved on the device and sent to the server when the account is set up (termsVersion + time). When the policy or terms change, change `POLICY_VERSION` in `src/data/legal.js` and everyone is asked to agree again. Settings → Privacy policy shows the date you agreed to.
+
 ## What's next
 - Connect Upstash in Vercel so accounts work on the live site (steps above).
 - Add SMTP_USER + SMTP_PASS (Gmail app password) and GEOAPIFY_API_KEY in Vercel (Version 3 steps).

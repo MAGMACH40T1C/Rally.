@@ -9,6 +9,7 @@ import { LANGUAGES, t } from '../i18n';
 import { RADIUS_CHOICES } from '../settings';
 import { SLOGAN } from './CoverScreen';
 import Logo from '../Logo';
+import { PRIVACY } from '../data/legal';
 
 function Group({ title, children, index }) {
   return (
@@ -150,7 +151,7 @@ export default function SettingsScreen({ settings, setSettings, account, onHideR
 
         <Group title={t('Help')} index={6}>
           <Row icon="help-buoy-outline" title={t('Help & support')} detail={t('Email us, report a problem')} onPress={() => go('support')} />
-          <Row icon="lock-closed-outline" title={t('Privacy policy')} onPress={() => go('legal', { doc: 'privacy' })} />
+          <Row icon="lock-closed-outline" title={t('Privacy policy')} detail={t('You agreed on {d}', { d: PRIVACY.updated })} onPress={() => go('legal', { doc: 'privacy' })} />
           <Row icon="document-text-outline" title={t('Terms of use')} onPress={() => go('legal', { doc: 'terms' })} last />
         </Group>
 

@@ -27,7 +27,8 @@ import InboxScreen from './src/screens/InboxScreen';
 import LogHoursScreen from './src/screens/LogHoursScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import ListingScreen from './src/screens/ListingScreen';
-import { LegalScreen, SaveAccountScreen, SignInScreen, SupportScreen, VerifyOrgScreen } from './src/screens/TrustScreens';
+import { POLICY_VERSION } from './src/data/legal';
+import { LegalScreen, PolicyGate, SaveAccountScreen, SignInScreen, SupportScreen, VerifyOrgScreen } from './src/screens/TrustScreens';
 import { BanScreen, NewPostScreen, PostDetailScreen, PublicProfileScreen, SponsorPostsScreen, VolunteersScreen } from './src/screens/SponsorScreens';
 import { loadMine, placeKey, saveEvents, saveFavorites, saveHidden, saveRatings } from './src/mine';
 import { getSummaries } from './src/community';
@@ -40,6 +41,7 @@ import { localDay } from './src/Listings';
 // location. The location is never sent to the AI and never shown on the profile.
 const SAVE_KEY = 'rally.checklist.v1';
 const PROFILE_KEY = 'rally.profile.v1';
+const AGREED_KEY = 'rally.agreed.v1'; // which version of the privacy policy + terms was agreed to
 
 // Each kind of person gets their own bottom tabs. Each tab keeps its own history.
 const TABS_FOR = {
@@ -109,9 +111,12 @@ export default function App() {
       AsyncStorage.getItem(PROFILE_KEY).catch(() => null),
       AsyncStorage.getItem(SAVE_KEY).catch(() => null),
       loadMine(),
-    ]).then(([st, p, a, m]) => {
+      AsyncStorage.getItem(AGREED_KEY).catch(() => null),
+    ]).then(([st, p, a, m, agreed]) => {
       applySettings(st);
       setSettingsState(st);
+      // Not agreed to this version of the privacy policy and terms yet? Ask first.
+      if (agreed !== POLICY_VERSION) setPhase('agree');
       if (p) {
         const prof = { ...EMPTY_PROFILE, ...JSON.parse(p) };
         setProfile(prof);
@@ -246,7 +251,7 @@ export default function App() {
   async function finishWelcome(p, parentEmail) {
     setWelcomeBusy(true);
     setWelcomeProblem(null);
-    const r = await accountCall('setup', { role: p.role, nickname: p.nickname, ageGroup: p.ageGroup, ...(parentEmail ? { parentEmail } : {}) });
+    const r = await accountCall('setup', { role: p.role, nickname: p.nickname, ageGroup: p.ageGroup, termsVersion: POLICY_VERSION, ...(parentEmail ? { parentEmail } : {}) });
     setWelcomeBusy(false);
     // A rule problem (like a nickname that isn't allowed, or the parent email
     // couldn't be sent): stay and show it.
@@ -514,6 +519,17 @@ export default function App() {
   let screen = null;
   let showTabs = false;
   if (!ready) screen = <View style={{ flex: 1, backgroundColor: C.brand }} />;
+  else if (phase === 'agree')
+    screen = (
+      <PolicyGate
+        onAgree={() => {
+          AsyncStorage.setItem(AGREED_KEY, POLICY_VERSION).catch(() => {});
+          success();
+          direction.current = 'up';
+          setPhase('cover');
+        }}
+      />
+    );
   else if (phase === 'cover')
     screen = (
       <CoverScreen

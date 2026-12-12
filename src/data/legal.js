@@ -9,6 +9,8 @@
 
 const SUPPORT_EMAIL = 'seanlicat910@gmail.com';
 const UPDATED = 'December 12, 2026';
+// Change this when the privacy policy or terms change: everyone is asked to agree again.
+const POLICY_VERSION = '2026-12-12';
 
 const PRIVACY = {
   title: 'Privacy policy',
@@ -223,4 +225,4 @@ const SUPPORT = {
   ],
 };
 
-module.exports = { PRIVACY, TERMS, SUPPORT, SUPPORT_EMAIL };
+module.exports = { PRIVACY, TERMS, SUPPORT, SUPPORT_EMAIL, POLICY_VERSION };

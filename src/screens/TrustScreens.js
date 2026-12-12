@@ -3,7 +3,8 @@
 // help & support, and the privacy policy / terms.
 import { useState } from 'react';
 import { Linking, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, C, GradientCard, Header, Icon, IconText, Note, Row, s } from '../ui';
+import { Button, C, Empty, GradientCard, Header, Icon, IconText, Note, Row, s } from '../ui';
+import Logo from '../Logo';
 import { FadeIn, success, tap, warn } from '../feel';
 import { accountCall } from '../account';
 import { t } from '../i18n';
@@ -461,5 +462,115 @@ export function LegalModal({ doc, onClose }) {
         </View>
       </View>
     </Modal>
+  );
+}
+
+// ---------- the agreement screen, shown before the app starts ----------
+// Like other apps: the first time Rally opens (and whenever the privacy policy
+// or terms change), you read them and tap "Agree and continue" before anything else.
+const POLICY_POINTS = [
+  ['person-outline', 'Nicknames only', 'Rally never asks for your real name, address, school or phone number.'],
+  ['location-outline', 'Your location stays on your phone', 'Your ZIP code or city is only used to find places near you, and never shown on your profile.'],
+  ['chatbubbles-outline', 'No chats between users', 'There are no messages between people, and your AI matches are not saved.'],
+  ['people-outline', 'Kids under 13 need a parent', 'A parent or guardian approves before anything personal is added.'],
+  ['shield-checkmark-outline', 'Checked for safety', 'Pictures, bios and sponsor posts are checked. Only verified organizations can post.'],
+  ['trash-outline', 'Delete anytime', 'Settings → Delete my account removes everything. Rally never sells your information.'],
+];
+
+export function PolicyGate({ onAgree }) {
+  const [doc, setDoc] = useState('privacy');
+  const [readTo, setReadTo] = useState({ privacy: false, terms: false });
+  const [checked, setChecked] = useState(false);
+  const [declined, setDeclined] = useState(false);
+  const bothRead = readTo.privacy && readTo.terms;
+
+  function onScroll(e) {
+    const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+    if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 40 && !readTo[doc]) setReadTo({ ...readTo, [doc]: true });
+  }
+
+  if (declined) {
+    return (
+      <View style={[s.screen, { justifyContent: 'center', padding: 24 }]}>
+        <Empty icon="lock-closed-outline" title={t('You need to agree to use Rally')} text={t('Rally can’t be used without agreeing to the Privacy policy and Terms of use. You can read them again any time.')}>
+          <Button title={t('Read them again')} icon="arrow-back" onPress={() => setDeclined(false)} />
+          <Button title={t('Questions? Email {email}', { email: SUPPORT_EMAIL })} kind="ghost" onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => {})} />
+        </Empty>
+      </View>
+    );
+  }
+
+  const tabBtn = (id, label) => {
+    const on = doc === id;
+    return (
+      <Pressable
+        onPress={() => {
+          tap();
+          setDoc(id);
+        }}
+        accessibilityRole="tab"
+        accessibilityState={{ selected: on }}
+        accessibilityLabel={label}
+        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 9, borderRadius: 10, backgroundColor: on ? C.card : 'transparent' }}
+      >
+        <Text style={{ fontWeight: '800', fontSize: 13.5, color: on ? C.brand : C.soft }}>{label}</Text>
+        {readTo[id] ? <Icon name="checkmark-circle" size={15} color={C.green} style={{ marginLeft: 5 }} /> : null}
+      </Pressable>
+    );
+  };
+
+  return (
+    <View style={s.screen}>
+      <ScrollView contentContainerStyle={[s.pad, { paddingBottom: 8 }]} nestedScrollEnabled>
+        <FadeIn style={{ alignItems: 'center', marginTop: 8 }}>
+          <Logo size={64} />
+          <Text style={[s.h1, { marginTop: 12, textAlign: 'center' }]}>{t('Before you start')}</Text>
+          <Text style={[s.body, { textAlign: 'center' }]}>{t('Please read how Rally keeps you safe and what it does with your information.')}</Text>
+        </FadeIn>
+        <FadeIn index={1}>
+          <View style={[s.group, { marginTop: 14 }]}>
+            {POLICY_POINTS.map(([icon, title, text], i) => (
+              <Row key={title} icon={icon} title={t(title)} detail={t(text)} last={i === POLICY_POINTS.length - 1} />
+            ))}
+          </View>
+        </FadeIn>
+        <FadeIn index={2}>
+          <Text style={[s.section, { marginTop: 8, marginBottom: 8 }]}>{t('Read the full documents')}</Text>
+          <View style={{ flexDirection: 'row', backgroundColor: C.line, borderRadius: 12, padding: 4, marginBottom: 8 }}>
+            {tabBtn('privacy', t('Privacy policy'))}
+            {tabBtn('terms', t('Terms of use'))}
+          </View>
+          <View style={[s.card, { height: 300, padding: 0, overflow: 'hidden' }]}>
+            <ScrollView key={doc} nestedScrollEnabled onScroll={onScroll} scrollEventThrottle={100} contentContainerStyle={{ padding: 14 }} accessibilityLabel={doc === 'privacy' ? t('Privacy policy') : t('Terms of use')}>
+              <Text style={[s.h2, { marginTop: 0 }]}>{DOCS[doc].title}</Text>
+              <LegalView doc={doc} />
+            </ScrollView>
+          </View>
+          {!bothRead ? <IconText icon="arrow-down-circle-outline" text={t('Scroll to the end of both to continue.')} size={12.5} style={{ marginTop: 2 }} /> : null}
+        </FadeIn>
+      </ScrollView>
+      <View style={{ padding: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: C.line, backgroundColor: C.card }}>
+        <Pressable
+          disabled={!bothRead}
+          onPress={() => {
+            tap();
+            setChecked(!checked);
+          }}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked, disabled: !bothRead }}
+          accessibilityLabel={t('I have read and agree to the Privacy policy and Terms of use')}
+          style={{ flexDirection: 'row', alignItems: 'center', opacity: bothRead ? 1 : 0.45 }}
+        >
+          <Icon name={checked ? 'checkbox' : 'square-outline'} size={24} color={checked ? C.brand : C.faint} />
+          <Text style={{ flex: 1, marginLeft: 10, fontSize: 14, color: C.ink, lineHeight: 19 }}>
+            {t('I have read and agree to the Privacy policy and Terms of use. If I’m under 18, I’ve read them with a parent or guardian.')}
+          </Text>
+        </Pressable>
+        <Button title={t('Agree and continue')} icon="checkmark-circle" onPress={onAgree} disabled={!checked || !bothRead} />
+        <Pressable onPress={() => setDeclined(true)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center', marginTop: 10 }}>
+          <Text style={{ color: C.soft, fontWeight: '700' }}>{t('Decline')}</Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
