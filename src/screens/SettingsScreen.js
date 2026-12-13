@@ -1,6 +1,7 @@
 // Settings: colors, language, search radius, motion, vibration, reminders,
 // rating privacy, and your account.
 import { useState } from 'react';
+import { pushProblem, turnOffPush, turnOnPush } from '../push';
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Button, C, Header, Icon, IconText, Row, THEMES, Toggle, s } from '../ui';
@@ -20,7 +21,18 @@ function Group({ title, children, index }) {
   );
 }
 
-export default function SettingsScreen({ settings, setSettings, account, onHideRating, goBack, editBasics, switchRole, deleteAccount, role, go, showTour }) {
+export default function SettingsScreen({ settings, setSettings, account, onHideRating, goBack, editBasics, switchRole, deleteAccount, role, go, showTour, onAccount, location }) {
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushMsg, setPushMsg] = useState(null);
+  const problem = pushProblem();
+  async function setPush(on, newPosts) {
+    setPushBusy(true);
+    setPushMsg(null);
+    const r = on ? await turnOnPush({ newPosts, location, radius: settings.radius }) : await turnOffPush();
+    setPushBusy(false);
+    if (r.status === 'ok' && r.account) onAccount(r.account);
+    else setPushMsg(r.message || t('Something went wrong. Please try again.'));
+  }
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const set = (k, v) => setSettings({ ...settings, [k]: v });
@@ -122,6 +134,35 @@ export default function SettingsScreen({ settings, setSettings, account, onHideR
           <Row icon="sparkles-outline" title={t('Reduce motion')} detail={t('Fewer animations')} right={<Toggle value={settings.reduceMotion} onChange={(v) => set('reduceMotion', v)} label={t('Reduce motion')} />} />
           <Row icon="phone-portrait-outline" title={t('Vibration')} detail={t('Small buzz when you tap')} right={<Toggle value={settings.haptics} onChange={(v) => set('haptics', v)} label={t('Vibration')} />} />
           <Row icon="notifications-outline" title={t('Reminders')} detail={t('Before your volunteer days')} right={<Toggle value={settings.reminders} onChange={(v) => set('reminders', v)} label={t('Reminders')} />} last />
+        </Group>
+
+        <Group title={t('Push notifications')} index={4}>
+          {problem ? (
+            <View style={{ padding: 14 }}>
+              <IconText icon="notifications-off-outline" text={problem} />
+            </View>
+          ) : (
+            <>
+              <Row
+                icon="notifications-outline"
+                title={role === 'sponsor' ? t('Sign-ups, ratings and messages') : t('Hours, ratings and messages')}
+                detail={role === 'sponsor' ? t('When someone signs up or rates your event') : t('When a sponsor confirms your hours or rates you')}
+                right={<Toggle value={Boolean(account && account.pushOn)} onChange={(v) => setPush(v, account && account.pushPosts)} label={t('Push notifications')} />}
+                last={role === 'sponsor'}
+              />
+              {role !== 'sponsor' ? (
+                <Row
+                  icon="megaphone-outline"
+                  title={t('New posts near me')}
+                  detail={t('Uses a rough area (about 7 miles wide), never your ZIP or city')}
+                  right={<Toggle value={Boolean(account && account.pushPosts)} onChange={(v) => setPush(true, v)} label={t('New posts near me')} />}
+                  last
+                />
+              ) : null}
+            </>
+          )}
+          {pushBusy ? <View style={{ padding: 10 }}><IconText icon="hourglass-outline" text={t('Saving...')} /></View> : null}
+          {pushMsg ? <View style={{ paddingHorizontal: 14, paddingBottom: 12 }}><IconText icon="alert-circle" text={pushMsg} color={C.accent} /></View> : null}
         </Group>
 
         <Group title={t('Privacy')} index={4}>

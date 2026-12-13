@@ -27,6 +27,7 @@ import InboxScreen from './src/screens/InboxScreen';
 import LogHoursScreen from './src/screens/LogHoursScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import TourScreen from './src/screens/TourScreen';
+import HoursReportScreen from './src/screens/HoursReportScreen';
 import ListingScreen from './src/screens/ListingScreen';
 import { POLICY_VERSION } from './src/data/legal';
 import { LegalScreen, PolicyGate, SaveAccountScreen, ShareProfileScreen, SignInScreen, SupportScreen, VerifyOrgScreen } from './src/screens/TrustScreens';
@@ -37,6 +38,7 @@ import { cancelReminders, scheduleReminders } from './src/reminders';
 import { EMPTY_PROFILE } from './src/data/profile';
 import { fetchNearby } from './src/nearby';
 import { useOnline } from './src/online';
+import { onNotificationTap } from './src/push';
 import { localDay } from './src/Listings';
 
 // Saved only on this device: checklist answers, nickname, account type and general
@@ -317,6 +319,16 @@ export default function App() {
     setPhase('welcome');
   }
 
+  // Tapping a push notification opens the right screen.
+  useEffect(
+    () =>
+      onNotificationTap((data) => {
+        if (data.screen === 'inbox') go('inbox');
+        else if (data.screen === 'listing') go('browse');
+      }),
+    [tab, role]
+  );
+
   // ---------- navigation ----------
   const TAB_FOR_ROOT = Object.fromEntries(TABS.map((x) => [x.root, x.id]));
   const stack = stacks[tab] || [{ name: TABS[0].root }];
@@ -402,6 +414,7 @@ export default function App() {
             openListing={(l) => go('listing', { listing: l })}
             radius={settings.radius}
             openSettings={() => go('settings')}
+            openRealPlace={(place) => go('real-place', { place })}
           />
         );
       case 'place':
@@ -481,6 +494,8 @@ export default function App() {
             }}
             editBasics={() => setEditing('basics')}
             go={go}
+            onAccount={onAccount}
+            location={profile.location}
             showTour={() => {
               direction.current = 'up';
               setPhase('tour');
@@ -493,6 +508,8 @@ export default function App() {
         return account ? <SaveAccountScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
       case 'verify-org':
         return account ? <VerifyOrgScreen account={account} goBack={goBack} onAccount={onAccount} /> : null;
+      case 'hours-report':
+        return account ? <HoursReportScreen account={account} goBack={goBack} /> : null;
       case 'share-profile':
         return account ? <ShareProfileScreen account={account} goBack={goBack} onChanged={refreshAccount} /> : null;
       case 'support':

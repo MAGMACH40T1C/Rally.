@@ -33,9 +33,17 @@
     "api/profile.js": {
       "includeFiles": "{BRIEF.md,NOTES.md,src/data/places.json,ai/**}",
       "maxDuration": 15
+    },
+    "api/report.js": {
+      "includeFiles": "{BRIEF.md,NOTES.md,src/data/places.json,ai/**}",
+      "maxDuration": 15
     }
   },
   "rewrites": [
+    {
+      "source": "/r/:code",
+      "destination": "/api/report?t=:code"
+    },
     {
       "source": "/p/:token",
       "destination": "/api/profile?t=:token"

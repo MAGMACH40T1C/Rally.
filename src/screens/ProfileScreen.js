@@ -140,6 +140,7 @@ export default function ProfileScreen({ account, accountStatus, profile, go, ref
                 {`  ·  ${t('Max Level {n}', { n: MAX_LEVEL })}`}
               </Text>
               <Button title={t('Log hours')} icon="scan" onPress={() => go('log-hours')} />
+              <Button title={t('Export for my counselor (PDF)')} kind="secondary" icon="document-text-outline" onPress={() => go('hours-report')} />
             </View>
           </FadeIn>
         ) : null}

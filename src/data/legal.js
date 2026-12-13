@@ -10,7 +10,7 @@
 const SUPPORT_EMAIL = 'seanlicat910@gmail.com';
 const UPDATED = 'December 12, 2026';
 // Change this when the privacy policy or terms change: everyone is asked to agree again.
-const POLICY_VERSION = '2026-12-12';
+const POLICY_VERSION = '2026-12-12b';
 
 const PRIVACY = {
   title: 'Privacy policy',
@@ -40,6 +40,9 @@ const PRIVACY = {
         'Reports and safety: reports about places or sponsors, bans, and short notes people add to reports.',
         'Manual reviews: if a sponsor asks Rally to check their organization by hand, the details they send (organization name, website, public contact, description) are emailed to Rally’s support inbox and kept for up to 30 days.',
         'Support messages you send in the app are emailed to Rally’s support inbox, with a reply email only if you add one.',
+        'Push notifications (only if you turn them on): a push code for your phone. If you turn on “New posts near me”, Rally keeps a rough area (rounded to about 7 miles) and your search radius — never your ZIP code or city.',
+        'Hours reports (only if you make one): a copy of the hours in the report and your nickname, kept for about 13 months so a counselor can check it with the report’s code. The name and school you type for the PDF stay on your phone and are never sent to Rally.',
+        'Profile links (only if you make one): a code that shows your public profile on the web. Turning the link off deletes the code.',
       ],
     },
     {
@@ -71,6 +74,7 @@ const PRIVACY = {
         'OpenAI checks pictures, bios and sponsor posts for safety, reads hours sheets, and suggests volunteer matches from your checklist answers and nickname. Rally never sends your ZIP code, city, email or account code to OpenAI, and the matches are not saved.',
         'Map services (Geoapify, OpenStreetMap’s Nominatim and Zippopotam.us) receive a ZIP code, city or a sponsor’s public address to find places. They never get your nickname.',
         'Email (Gmail) is used to send sign-in codes, parent-permission emails, and reports to Rally’s support inbox.',
+        'Expo’s push service delivers notifications to your phone, if you turn them on. It only gets your phone’s push code and the message.',
         'Rally only shares information with these services to run the app, and never for advertising.',
       ],
     },

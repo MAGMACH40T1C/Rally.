@@ -3,6 +3,10 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Button, C, Chip, Empty, Header, Icon, IconText, IconTile, KIND_ICONS, Note, ageLine, s } from '../ui';
 import { ListingCard, localDay, matchesWhen, niceDate } from '../Listings';
 import { tap } from '../feel';
+import MapPanel from '../MapPanel';
+import CalendarPanel from '../CalendarPanel';
+import { slimPlace } from '../mine';
+import { getPlace } from '../data/places';
 import { t } from '../i18n';
 import { PLACES } from '../data/places';
 import { AGE_GROUPS } from '../data/checklist';
@@ -11,7 +15,8 @@ import RealPlaces, { NearbyStatus } from '../RealPlaces';
 
 // Age filter: shows only kinds of places that take volunteers this age (with a trusted adult).
 // Students: an age filter (up to 17). Adults: every kind of place (18+).
-export default function BrowseScreen({ location, nearby, openPlace, goBack, ageFilter, setAgeFilter, role, listings, openListing, radius, openSettings }) {
+export default function BrowseScreen({ location, nearby, openPlace, goBack, ageFilter, setAgeFilter, role, listings, openListing, radius, openSettings, openRealPlace }) {
+  const [view, setView] = useState('list'); // 'list' | 'map' | 'calendar'
   const adult = role === 'adult';
   const group = adult ? null : AGE_GROUPS.find((g) => g.id === ageFilter);
   const shown = group ? PLACES.filter((p) => p.minAgeWithAdult <= group.maxAge) : PLACES;
@@ -24,6 +29,22 @@ export default function BrowseScreen({ location, nearby, openPlace, goBack, ageF
   return (
     <View style={s.screen}>
       <Header title={t('Places {near}', { near: nearText(location) })} subtitle={t('Within {n} miles · change in Settings', { n: radius })} onBack={goBack} />
+      <ViewSwitch view={view} setView={setView} />
+      {view === 'map' ? (
+        <View style={{ flex: 1, paddingHorizontal: 20, paddingBottom: 12 }}>
+          <MapView nearby={nearby} posts={allPosts} center={(nearby && nearby.center) || (listings && listings.center)} openListing={openListing} openRealPlace={openRealPlace} />
+        </View>
+      ) : view === 'calendar' ? (
+        <ScrollView contentContainerStyle={s.pad}>
+          {listings && listings.status === 'ok' && allPosts.length === 0 ? (
+            <Empty icon="calendar-outline" title={t('No events yet')} text={t('Sponsor events near you will show up on the calendar.')}>
+              {radius < 20 && openSettings ? <Button title={t('Try a bigger radius')} icon="expand-outline" kind="secondary" onPress={openSettings} /> : null}
+            </Empty>
+          ) : (
+            <CalendarPanel listings={allPosts} onOpen={openListing} />
+          )}
+        </ScrollView>
+      ) : (
       <ScrollView contentContainerStyle={s.pad}>
         <Text style={[s.section, { marginBottom: 10 }]}>{t('Posted by sponsors')}</Text>
         {allPosts.length ? (
@@ -112,6 +133,84 @@ export default function BrowseScreen({ location, nearby, openPlace, goBack, ageF
           </Pressable>
         ))}
       </ScrollView>
+      )}
+    </View>
+  );
+}
+
+// List / Map / Calendar switch at the top of Places.
+function ViewSwitch({ view, setView }) {
+  const items = [
+    ['list', t('List'), 'list'],
+    ['map', t('Map'), 'map'],
+    ['calendar', t('Calendar'), 'calendar'],
+  ];
+  return (
+    <View style={{ flexDirection: 'row', backgroundColor: C.line, borderRadius: 12, padding: 4, marginHorizontal: 20, marginBottom: 12 }} accessibilityRole="tablist">
+      {items.map(([id, label, icon]) => {
+        const on = view === id;
+        return (
+          <Pressable
+            key={id}
+            onPress={() => {
+              tap();
+              setView(id);
+            }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={label}
+            style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 9, borderRadius: 10, backgroundColor: on ? C.card : 'transparent' }}
+          >
+            <Icon name={on ? icon : `${icon}-outline`} size={16} color={on ? C.brand : C.soft} style={{ marginRight: 5 }} />
+            <Text style={{ fontWeight: '800', fontSize: 13.5, color: on ? C.brand : C.soft }}>{label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+// The map: trusted places (orange pins) and sponsor posts (green star pins).
+function MapView({ nearby, posts, center, openListing, openRealPlace }) {
+  const pins = [];
+  const places = {};
+  if (nearby && nearby.status === 'ok') {
+    for (const [type, list] of Object.entries(nearby.byType)) {
+      list.slice(0, 5).forEach((p, i) => {
+        if (p.lat == null || p.lon == null) return;
+        const id = `place:${type}:${i}`;
+        places[id] = { p, type };
+        pins.push({ id, kind: 'place', lat: p.lat, lon: p.lon, title: p.name, sub: `${t(getPlace(type)?.short || 'Other')}${p.miles != null ? ` · ${p.miles} mi` : ''}` });
+      });
+    }
+  }
+  const postsById = {};
+  for (const l of posts) {
+    if (!l.place || l.place.lat == null) continue;
+    postsById[`post:${l.id}`] = l;
+    pins.push({ id: `post:${l.id}`, kind: 'post', lat: l.place.lat, lon: l.place.lon, title: l.title, sub: `${niceDate(l.date)} · ${l.org} · ${t('{n} spots left', { n: Math.max(0, l.spots - (l.taken || 0)) })}` });
+  }
+  if (!center) {
+    return <Empty icon="map-outline" title={t('Loading the map...')} text={nearby && nearby.status && !['ok', 'loading'].includes(nearby.status) ? t('Nearby places couldn’t load. Try again in a moment.') : null} />;
+  }
+  return (
+    <View style={{ flex: 1 }}>
+      <View style={{ flexDirection: 'row', marginBottom: 8 }}>
+        <IconText icon="ellipse" text={t('Trusted places')} iconColor={C.brand} size={12.5} style={{ marginRight: 16 }} />
+        <IconText icon="star" text={t('Sponsor posts')} iconColor={C.green} size={12.5} />
+      </View>
+      <View style={{ flex: 1, minHeight: 360 }}>
+        <MapPanel
+          pins={pins}
+          center={center}
+          height="100%"
+          onOpen={(id) => {
+            if (postsById[id]) openListing(postsById[id]);
+            else if (places[id] && openRealPlace) openRealPlace(slimPlace(places[id].p, places[id].type));
+          }}
+        />
+      </View>
+      <Text style={{ fontSize: 11, color: C.faint, marginTop: 4 }}>{t('Map © OpenStreetMap contributors')}</Text>
     </View>
   );
 }

@@ -9,18 +9,22 @@
     "@react-native-community/netinfo": "12.0.1",
     "expo": "~58.0.26",
     "expo-constants": "~58.0.16",
+    "expo-device": "~58.0.5",
     "expo-haptics": "~58.0.8",
     "expo-image-manipulator": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-linear-gradient": "~58.0.4",
     "expo-notifications": "~58.1.9",
+    "expo-print": "~58.0.9",
+    "expo-sharing": "~58.0.23",
     "expo-status-bar": "~58.0.5",
     "nodemailer": "^7.0.13",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-web": "~0.21.4"
+    "react-native-web": "~0.21.4",
+    "react-native-webview": "^14.0.1"
   },
   "scripts": {
     "start": "expo start",
@@ -29,10 +33,12 @@
     "web": "expo start --web",
     "helper": "node helper/server.js",
     "reports": "node tools/show-reports.js",
-    "legal": "node tools/make-legal-pages.js"
+    "legal": "node tools/make-legal-pages.js",
+    "leaflet": "node tools/make-leaflet.js"
   },
   "private": true,
   "devDependencies": {
+    "leaflet": "^1.9.4",
     "qrcode": "^1.5.4"
   }
 }
