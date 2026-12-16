@@ -1,7 +1,5 @@
 import { Animated, Image, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
-import { useEffect, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { TUTORIAL_KEY, TutorialCard, markTutorial } from './TutorialScreen';
+import { useState } from 'react';
 import { Button, C, GradientCard, Icon, IconText, IconTile, KIND_ICONS, PressCard, SectionTitle, Spinner, s, usePressScale } from '../ui';
 import { FadeIn, tap } from '../feel';
 import { nearText } from '../data/profile';
@@ -82,13 +80,6 @@ export default function HomeScreen({ go, profile, nearby, events, editProfile, a
   const picks = topNearby(nearby);
   const next = upcoming(events)[0];
   const [refreshing, setRefreshing] = useState(false);
-  // The optional tutorial card: shown until the person finishes it or says no thanks.
-  const [showTutorial, setShowTutorial] = useState(false);
-  useEffect(() => {
-    AsyncStorage.getItem(TUTORIAL_KEY)
-      .then((v) => setShowTutorial(!v))
-      .catch(() => {});
-  }, []);
   const posts = (listings.listings || []).filter((l) => !l.signedUp);
   const mine = (listings.listings || []).filter((l) => l.signedUp);
   return (
@@ -134,22 +125,6 @@ export default function HomeScreen({ go, profile, nearby, events, editProfile, a
       <View style={{ marginTop: 12 }}>
         <ParentNotice account={account} onAccount={onAccount} />
       </View>
-      {showTutorial ? (
-        <FadeIn index={1}>
-          <TutorialCard
-            onStart={() => {
-              tap();
-              setShowTutorial(false);
-              go('tutorial');
-            }}
-            onHide={() => {
-              tap();
-              setShowTutorial(false);
-              markTutorial('hidden');
-            }}
-          />
-        </FadeIn>
-      ) : null}
 
       {next ? (
         <FadeIn index={1}>

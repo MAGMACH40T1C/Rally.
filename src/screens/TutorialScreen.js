@@ -1,7 +1,7 @@
 // An optional step-by-step tutorial that explains Rally's features.
-// Open it from the "New to Rally?" card on Home, or Settings → Tutorial.
-// Each step says what a feature is, how to use it, and has a "Show me" button
-// that jumps right to it.
+// It opens by itself the first time someone gets into the app (they can skip it),
+// and any time from Settings → Tutorial. Each step says what a feature is and how
+// to use it; the "?" in the top right shows how to get to that feature.
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -10,7 +10,7 @@ import { Button, C, Header, Icon, s } from '../ui';
 import { FadeIn, tap, success } from '../feel';
 import { t } from '../i18n';
 
-export const TUTORIAL_KEY = 'rally.tutorial.v1'; // 'done' or 'hidden' = don't show the Home card
+export const TUTORIAL_KEY = 'rally.tutorial.v1'; // 'done' or 'skipped' = don't open it by itself again
 
 // Steps for volunteers (students and adults). `roles` limits a step to some people.
 const VOLUNTEER_STEPS = [
@@ -19,7 +19,7 @@ const VOLUNTEER_STEPS = [
     title: 'Home: your starting point',
     what: 'Home shows your level and hours, your next volunteer day, trusted places near you, and new posts from organizations.',
     how: ['Pull down to refresh.', 'Tap “Change” under your name to change your area.'],
-    go: 'home',
+    where: ['Tap Home (the house) at the bottom of the screen.'],
   },
   {
     icon: 'sparkles',
@@ -27,64 +27,63 @@ const VOLUNTEER_STEPS = [
     title: 'Match: find what you’ll enjoy',
     what: 'Answer a few quick questions about what you like. Rally’s AI suggests kinds of volunteering that fit you.',
     how: ['Open the Match tab.', 'Pick your age, interests and free time.', 'Tap a suggestion to see places near you.'],
-    go: 'checklist',
+    where: ['Tap Match (the sparkles) at the bottom of the screen.'],
   },
   {
     icon: 'location',
     title: 'Places: trusted spots near you',
     what: 'See libraries, animal shelters, food banks and more near you, plus posts from verified organizations.',
     how: ['Use the age chips to only see what fits your age.', 'Switch to the Map to see where things are.', 'Open the Calendar to see upcoming events and spots left.'],
-    go: 'browse',
+    where: ['Tap Places (the map pin) at the bottom of the screen.', 'At the top, tap List, Map or Calendar to switch views.'],
   },
   {
     icon: 'megaphone',
     title: 'Sign up for events',
     what: 'Organizations post volunteer events. You can sign up right in Rally, and it reminds you before the day.',
     how: ['Open a post in Places or on Home.', 'Tap Sign up.', 'Signed-up events show in your calendar and Saved list.'],
-    go: 'browse',
+    where: ['Tap Places at the bottom, or look at “From sponsors near you” on Home.', 'Tap a post to open it.', 'Tap Sign up near the bottom.'],
   },
   {
     icon: 'star',
     title: 'Rate and tag places',
     what: 'After you visit, give a place 1–5 stars. Then pick up to 5 words like “Fun” or “Too crowded”. Everyone sees the averages.',
     how: ['Open a place.', 'Tap the stars to rate it.', 'Pick tags and tap Save tags.'],
-    go: 'browse',
+    where: ['Tap Places at the bottom of the screen.', 'Tap a place in the list.', 'Scroll down to “Rate your experience”.'],
   },
   {
     icon: 'time',
     title: 'Log your hours',
     what: 'Scan your signed hours sheet, or have the organization confirm your hours in Rally. Confirmed hours count toward your level.',
     how: ['Go to Profile → Log hours.', 'Take a photo of your signed sheet.', 'Or sign up through a post so the sponsor can confirm.'],
-    go: 'profile',
+    where: ['Tap Profile (the person) at the bottom of the screen.', 'Tap Log hours.'],
   },
   {
     icon: 'trophy',
     title: 'Levels, achievements and frames',
     what: 'Every hour helps you level up (1 to 20). Unlock achievements, fancy profile frames and gold tags.',
     how: ['Go to Profile → Frames & tags.', 'Each frame and tag says how to get it.'],
-    go: 'frames',
-    fallback: 'profile', // Frames need an account; open Profile until it's ready
+    where: ['Tap Profile at the bottom of the screen.', 'Scroll down and tap Frames & tags.'],
   },
   {
     icon: 'document-text',
     title: 'Hours report and sharing',
     what: 'Make a PDF of your hours, places, dates and sponsor confirmations for a school counselor. You can also share a link to your public profile.',
     how: ['Profile → Export for my counselor (PDF).', 'Profile → Share my profile to turn your link on or off.'],
-    go: 'profile',
+    where: ['Tap Profile at the bottom of the screen.', 'Tap Export for my counselor (PDF).', 'For your link, tap Share my profile.'],
   },
   {
     icon: 'mail',
     title: 'Inbox',
     what: 'Rally sends you news here: confirmed hours, new posts near you, level-ups and reminders. There are no chats with strangers.',
     how: ['Open the Inbox tab.', 'A number on the tab means something new.'],
-    go: 'inbox',
+    where: ['Tap Inbox (the envelope) at the bottom of the screen.'],
   },
   {
     icon: 'shield-checkmark',
     title: 'Safety and settings',
     what: 'Rally uses nicknames only, checks every post for safety, and lets you report a problem. Make Rally yours in Settings.',
     how: ['Profile → Safety tips.', 'Settings: colors, Spanish, bigger text, search radius and reminders.', 'Settings → Help & support to email us.'],
-    go: 'settings',
+    where: ['Tap Profile at the bottom of the screen.', 'Tap Safety tips, or tap the gear in the top right for Settings.'],
   },
 ];
 
@@ -95,43 +94,42 @@ const SPONSOR_STEPS = [
     title: 'Verify your organization',
     what: 'Before you can post, Rally checks that you really work for the organization, with a work email code or a quick review.',
     how: ['Settings → Verify my organization.', 'Enter your work email and the code we send.'],
-    go: 'verify-org',
-    fallback: 'settings',
+    where: ['Tap Profile at the bottom of the screen.', 'Tap the gear in the top right to open Settings.', 'Tap Verify my organization.'],
   },
   {
     icon: 'add-circle',
     title: 'Post a volunteer event',
     what: 'Tell volunteers what, when and where, how many spots there are and which ages can come. An AI checks each post for safety.',
     how: ['Open the Post tab.', 'Fill in the details and tap Post.'],
-    go: 'new-post',
+    where: ['Tap Post (the plus) at the bottom of the screen.'],
   },
   {
     icon: 'megaphone',
     title: 'My posts',
     what: 'See all your posts, how many people signed up, and spots left. Close a post when it’s full or done.',
     how: ['Open the My posts tab.', 'Tap a post to see details.'],
-    go: 'posts',
+    where: ['Tap My posts (the megaphone) at the bottom of the screen.'],
   },
   {
     icon: 'people',
     title: 'Confirm volunteers’ hours',
     what: 'After the event, confirm who came and how many hours they did. It shows up on their profile and hours report.',
     how: ['Open the Volunteers tab.', 'Pick the people who came and confirm their hours.'],
-    go: 'volunteers',
+    where: ['Tap Volunteers at the bottom of the screen.'],
   },
   {
     icon: 'mail',
     title: 'Inbox',
     what: 'Rally lets you know when someone signs up or when something needs your attention.',
     how: ['Open the Inbox tab.'],
-    go: 'inbox',
+    where: ['Tap Inbox (the envelope) at the bottom of the screen.'],
   },
   {
     icon: 'settings',
     title: 'Settings and help',
     what: 'Change colors and language, and get help or report a problem.',
     how: ['Profile → Settings.', 'Settings → Help & support.'],
-    go: 'settings',
+    where: ['Tap Profile at the bottom of the screen.', 'Tap the gear in the top right to open Settings.'],
   },
 ];
 
@@ -144,28 +142,45 @@ export function markTutorial(value) {
   return AsyncStorage.setItem(TUTORIAL_KEY, value).catch(() => {});
 }
 
-// The card on Home that offers the tutorial (it's optional).
-export function TutorialCard({ onStart, onHide }) {
+function QuestionButton({ onPress }) {
   return (
-    <View style={[s.card, { backgroundColor: C.brandSoft, borderColor: C.brandSoft, marginTop: 6, marginBottom: 0 }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Icon name="school" size={26} color={C.brand} />
-        <View style={{ flex: 1, marginLeft: 10 }}>
-          <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{t('New to Rally?')}</Text>
-          <Text style={[s.body, { fontSize: 14 }]}>{t('Take a quick tutorial to learn what everything does.')}</Text>
-        </View>
-      </View>
-      <View style={{ flexDirection: 'row', marginTop: 12 }}>
-        <Button title={t('Start tutorial')} icon="play" onPress={onStart} style={{ flex: 1, marginRight: 8 }} />
-        <Button title={t('No thanks')} kind="secondary" onPress={onHide} style={{ flex: 1 }} />
-      </View>
-    </View>
+    <Pressable
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={t('How do I get there?')}
+      hitSlop={10}
+      style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.brandSoft, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Icon name="help" size={24} color={C.brand} />
+    </Pressable>
   );
 }
 
-export default function TutorialScreen({ role, goBack, go, hasAccount }) {
+function SkipLink({ onPress }) {
+  return (
+    <Pressable
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={t('Skip the tutorial')}
+      hitSlop={10}
+      style={{ alignSelf: 'center', paddingVertical: 6 }}
+    >
+      <Text style={{ color: C.soft, fontWeight: '800', fontSize: 15 }}>{t('Skip tutorial')}</Text>
+    </Pressable>
+  );
+}
+
+// firstTime = it opened by itself after logging in, so show "Skip tutorial".
+export default function TutorialScreen({ role, goBack, firstTime }) {
   const steps = tutorialSteps(role);
   const [index, setIndex] = useState(-1); // -1 = the list of topics
+  const [help, setHelp] = useState(false); // the "How to get there" page
   const step = steps[index];
   const last = index === steps.length - 1;
 
@@ -174,20 +189,18 @@ export default function TutorialScreen({ role, goBack, go, hasAccount }) {
     success();
     goBack();
   }
-  function showMe() {
-    markTutorial('done');
-    tap();
+  function skip() {
+    markTutorial('skipped');
     goBack();
-    // Let the back step finish, then open the feature.
-    setTimeout(() => go(step.fallback && !hasAccount ? step.fallback : step.go), 0);
   }
 
   if (index < 0)
     return (
       <View style={s.screen}>
-        <Header title={t('Tutorial')} onBack={goBack} subtitle={t('{n} short steps · skip any time', { n: steps.length })} />
+        <Header title={t('Tutorial')} onBack={firstTime ? null : goBack} subtitle={t('{n} short steps · skip any time', { n: steps.length })} right={firstTime ? <SkipLink onPress={skip} /> : null} />
         <ScrollView contentContainerStyle={s.pad}>
           <FadeIn>
+            {firstTime ? <Text style={[s.h2, { marginBottom: 6 }]}>{t('Welcome to Rally!')}</Text> : null}
             <Text style={[s.body, { fontSize: 16, lineHeight: 23, marginBottom: 12 }]}>{t('Start from the beginning, or tap a topic to learn just that part.')}</Text>
             <Button title={t('Start from the beginning')} icon="play" onPress={() => setIndex(0)} style={{ marginBottom: 16 }} />
             {steps.map((st, i) => (
@@ -208,6 +221,36 @@ export default function TutorialScreen({ role, goBack, go, hasAccount }) {
                 <Icon name="chevron-forward" size={18} color={C.faint} />
               </Pressable>
             ))}
+            {firstTime ? <SkipLink onPress={skip} /> : null}
+          </FadeIn>
+        </ScrollView>
+      </View>
+    );
+
+  // The "?" page: how to get to this feature in the app.
+  if (help)
+    return (
+      <View style={s.screen}>
+        <Header title={t('How to get there')} onBack={() => setHelp(false)} subtitle={t(step.title)} />
+        <ScrollView contentContainerStyle={s.pad}>
+          <FadeIn>
+            <View style={{ alignItems: 'center', marginVertical: 8 }}>
+              <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: C.brandSoft, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="map" size={40} color={C.brand} />
+              </View>
+            </View>
+            <View style={[s.card, { marginTop: 10 }]}>
+              {step.where.map((w, k) => (
+                <View key={w} style={{ flexDirection: 'row', marginBottom: k === step.where.length - 1 ? 0 : 12 }}>
+                  <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.brand, alignItems: 'center', justifyContent: 'center', marginRight: 12, marginTop: 1 }}>
+                    <Text style={{ color: '#fff', fontWeight: '800', fontSize: 13 }}>{k + 1}</Text>
+                  </View>
+                  <Text style={[s.body, { flex: 1, fontSize: 16, lineHeight: 24, color: C.ink }]}>{t(w)}</Text>
+                </View>
+              ))}
+            </View>
+            <Text style={[s.body, { fontSize: 14, marginTop: 4, textAlign: 'center' }]}>{t('You can finish the tutorial first. It will still be here in Settings → Tutorial.')}</Text>
+            <Button title={t('Back to the tutorial')} icon="arrow-back" kind="secondary" onPress={() => setHelp(false)} style={{ marginTop: 16 }} />
           </FadeIn>
         </ScrollView>
       </View>
@@ -215,7 +258,7 @@ export default function TutorialScreen({ role, goBack, go, hasAccount }) {
 
   return (
     <View style={s.screen}>
-      <Header title={t('Tutorial')} onBack={() => setIndex(-1)} subtitle={t('Step {a} of {b}', { a: index + 1, b: steps.length })} />
+      <Header title={t('Tutorial')} onBack={() => setIndex(-1)} subtitle={t('Step {a} of {b}', { a: index + 1, b: steps.length })} right={<QuestionButton onPress={() => setHelp(true)} />} />
       <View style={{ height: 6, backgroundColor: C.line, marginHorizontal: 20, borderRadius: 3 }} accessibilityLabel={t('Step {a} of {b}', { a: index + 1, b: steps.length })}>
         <View style={{ height: 6, width: `${((index + 1) / steps.length) * 100}%`, backgroundColor: C.brand, borderRadius: 3 }} />
       </View>
@@ -239,12 +282,15 @@ export default function TutorialScreen({ role, goBack, go, hasAccount }) {
               </View>
             ))}
           </View>
-          <Button title={t('Show me')} icon="navigate" kind="secondary" onPress={showMe} style={{ marginTop: 4 }} />
+          <Text style={[s.body, { fontSize: 14, textAlign: 'center' }]}>{t('Not sure where this is? Tap ? at the top.')}</Text>
         </FadeIn>
       </ScrollView>
-      <View style={{ flexDirection: 'row', padding: 20, paddingTop: 8 }}>
-        <Button title={t('Back')} kind="secondary" icon="arrow-back" disabled={index === 0} onPress={() => setIndex(index - 1)} style={{ flex: 1, marginRight: 8 }} />
-        <Button title={last ? t('Finish') : t('Next')} icon={last ? 'checkmark' : 'arrow-forward'} onPress={() => (last ? finish() : setIndex(index + 1))} style={{ flex: 1 }} />
+      <View style={{ padding: 20, paddingTop: 8 }}>
+        <View style={{ flexDirection: 'row' }}>
+          <Button title={t('Back')} kind="secondary" icon="arrow-back" disabled={index === 0} onPress={() => setIndex(index - 1)} style={{ flex: 1, marginRight: 8 }} />
+          <Button title={last ? t('Finish') : t('Next')} icon={last ? 'checkmark' : 'arrow-forward'} onPress={() => (last ? finish() : setIndex(index + 1))} style={{ flex: 1 }} />
+        </View>
+        {firstTime && !last ? <View style={{ marginTop: 10 }}><SkipLink onPress={skip} /></View> : null}
       </View>
     </View>
   );

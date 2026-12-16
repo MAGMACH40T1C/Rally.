@@ -27,7 +27,7 @@ import InboxScreen from './src/screens/InboxScreen';
 import LogHoursScreen from './src/screens/LogHoursScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import TourScreen from './src/screens/TourScreen';
-import TutorialScreen from './src/screens/TutorialScreen';
+import TutorialScreen, { TUTORIAL_KEY } from './src/screens/TutorialScreen';
 import HoursReportScreen from './src/screens/HoursReportScreen';
 import ListingScreen from './src/screens/ListingScreen';
 import { POLICY_VERSION } from './src/data/legal';
@@ -357,6 +357,19 @@ export default function App() {
     setStacks((st) => ({ ...st, [tab]: st[tab].length > 1 ? st[tab].slice(0, -1) : st[tab] }));
   }
 
+  // The tutorial opens by itself the first time someone gets into the app
+  // (after signing up, signing in or opening Rally). They can skip it.
+  const tutorialChecked = useRef(false);
+  useEffect(() => {
+    if (phase !== 'app' || tutorialChecked.current) return;
+    tutorialChecked.current = true;
+    AsyncStorage.getItem(TUTORIAL_KEY)
+      .then((v) => {
+        if (!v) go('tutorial', { firstTime: true });
+      })
+      .catch(() => {});
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (phase !== 'app') return false;
@@ -515,7 +528,7 @@ export default function App() {
       case 'share-profile':
         return account ? <ShareProfileScreen account={account} goBack={goBack} onChanged={refreshAccount} /> : null;
       case 'tutorial':
-        return <TutorialScreen role={role} goBack={goBack} go={go} hasAccount={Boolean(account)} />;
+        return <TutorialScreen role={role} goBack={goBack} firstTime={Boolean(top.firstTime)} />;
       case 'support':
         return <SupportScreen goBack={goBack} go={go} />;
       case 'legal':
