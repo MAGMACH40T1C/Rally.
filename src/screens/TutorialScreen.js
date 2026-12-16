@@ -1,12 +1,13 @@
 // An optional step-by-step tutorial that explains Rally's features.
-// It opens by itself the first time someone gets into the app (they can skip it),
+// It opens by itself right after someone agrees to the Terms and Privacy Policy
+// (they can skip it),
 // and any time from Settings → Tutorial. Each step says what a feature is and how
 // to use it; the "?" in the top right shows how to get to that feature.
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Button, C, Header, Icon, s } from '../ui';
+import { Button, C, Chip, Header, Icon, s } from '../ui';
 import { FadeIn, tap, success } from '../feel';
 import { t } from '../i18n';
 
@@ -176,8 +177,17 @@ function SkipLink({ onPress }) {
   );
 }
 
-// firstTime = it opened by itself after logging in, so show "Skip tutorial".
-export default function TutorialScreen({ role, goBack, firstTime }) {
+// firstTime = it opened by itself after agreeing, so show "Skip tutorial".
+// role = null when the person hasn't set up yet: they pick which tutorial to see.
+const WHO = [
+  ['student', 'Student'],
+  ['adult', 'Adult'],
+  ['sponsor', 'Organization'],
+];
+
+export default function TutorialScreen({ role: givenRole, goBack, firstTime }) {
+  const [picked, setPicked] = useState('student');
+  const role = givenRole || picked;
   const steps = tutorialSteps(role);
   const [index, setIndex] = useState(-1); // -1 = the list of topics
   const [help, setHelp] = useState(false); // the "How to get there" page
@@ -201,6 +211,16 @@ export default function TutorialScreen({ role, goBack, firstTime }) {
         <ScrollView contentContainerStyle={s.pad}>
           <FadeIn>
             {firstTime ? <Text style={[s.h2, { marginBottom: 6 }]}>{t('Welcome to Rally!')}</Text> : null}
+            {!givenRole ? (
+              <View style={{ marginBottom: 10 }}>
+                <Text style={{ fontSize: 15, fontWeight: '800', color: C.ink, marginBottom: 8 }}>{t('I am a…')}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                  {WHO.map(([id, label]) => (
+                    <Chip key={id} label={t(label)} selected={picked === id} onPress={() => setPicked(id)} />
+                  ))}
+                </View>
+              </View>
+            ) : null}
             <Text style={[s.body, { fontSize: 16, lineHeight: 23, marginBottom: 12 }]}>{t('Start from the beginning, or tap a topic to learn just that part.')}</Text>
             <Button title={t('Start from the beginning')} icon="play" onPress={() => setIndex(0)} style={{ marginBottom: 16 }} />
             {steps.map((st, i) => (

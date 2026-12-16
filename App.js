@@ -81,6 +81,7 @@ export default function App() {
   // phase: 'cover' -> 'welcome' (who you are + the two questions) -> 'app' (tabs)
   const [phase, setPhase] = useState('cover');
   const [tourSeen, setTourSeen] = useState(true);
+  const [tutorialSeen, setTutorialSeen] = useState(true);
   const [editing, setEditing] = useState(null); // null | 'basics' | 'role'
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const role = profile.role || 'student';
@@ -130,12 +131,16 @@ export default function App() {
       loadMine(),
       AsyncStorage.getItem(AGREED_KEY).catch(() => null),
       AsyncStorage.getItem(TOUR_KEY).catch(() => null),
-    ]).then(([st, p, a, m, agreed, toured]) => {
+      AsyncStorage.getItem(TUTORIAL_KEY).catch(() => null),
+    ]).then(([st, p, a, m, agreed, toured, tutored]) => {
       applySettings(st);
       setSettingsState(st);
       setTourSeen(Boolean(toured));
+      setTutorialSeen(Boolean(tutored));
       // Not agreed to this version of the privacy policy and terms yet? Ask first.
+      // Then the tutorial (right after agreeing), then the short tour.
       if (agreed !== POLICY_VERSION) setPhase('agree');
+      else if (!tutored) setPhase('tutorial');
       else if (!toured) setPhase('tour');
       if (p) {
         const prof = { ...EMPTY_PROFILE, ...JSON.parse(p) };
@@ -357,19 +362,6 @@ export default function App() {
     setStacks((st) => ({ ...st, [tab]: st[tab].length > 1 ? st[tab].slice(0, -1) : st[tab] }));
   }
 
-  // The tutorial opens by itself the first time someone gets into the app
-  // (after signing up, signing in or opening Rally). They can skip it.
-  const tutorialChecked = useRef(false);
-  useEffect(() => {
-    if (phase !== 'app' || tutorialChecked.current) return;
-    tutorialChecked.current = true;
-    AsyncStorage.getItem(TUTORIAL_KEY)
-      .then((v) => {
-        if (!v) go('tutorial', { firstTime: true });
-      })
-      .catch(() => {});
-  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
-
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (phase !== 'app') return false;
@@ -585,7 +577,19 @@ export default function App() {
           AsyncStorage.setItem(AGREED_KEY, POLICY_VERSION).catch(() => {});
           success();
           direction.current = 'up';
-          setPhase(tourSeen ? 'cover' : 'tour');
+          setPhase(!tutorialSeen ? 'tutorial' : tourSeen ? 'cover' : 'tour');
+        }}
+      />
+    );
+  else if (phase === 'tutorial')
+    screen = (
+      <TutorialScreen
+        role={profile.role || null}
+        firstTime
+        goBack={() => {
+          setTutorialSeen(true);
+          direction.current = 'up';
+          setPhase(!tourSeen ? 'tour' : profile.role && profile.nickname && profile.location ? 'app' : 'cover');
         }}
       />
     );

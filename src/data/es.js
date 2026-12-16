@@ -578,6 +578,7 @@ export default {
   "Tap Post (the plus) at the bottom of the screen.": "Toca Publicar (el más) abajo en la pantalla.",
   "Tap My posts (the megaphone) at the bottom of the screen.": "Toca Mis publicaciones (el megáfono) abajo en la pantalla.",
   "Tap Volunteers at the bottom of the screen.": "Toca Voluntarios abajo en la pantalla.",
+  "I am a…": "Soy…",
   // Achievements
   'First Steps': 'Primeros pasos',
   'Log your first volunteer hour.': 'Registra tu primera hora de voluntariado.',
