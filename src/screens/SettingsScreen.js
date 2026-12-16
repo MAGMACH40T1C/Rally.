@@ -192,6 +192,7 @@ export default function SettingsScreen({ settings, setSettings, account, onHideR
 
         <Group title={t('Help')} index={6}>
           <Row icon="help-buoy-outline" title={t('Help & support')} detail={t('Email us, report a problem')} onPress={() => go('support')} />
+          <Row icon="school-outline" title={t('Tutorial')} detail={t('Learn what every part of Rally does')} onPress={() => go('tutorial')} />
           <Row icon="play-circle-outline" title={t('Show the tour again')} onPress={showTour} />
           <Row icon="lock-closed-outline" title={t('Privacy policy')} detail={t('You agreed on {d}', { d: PRIVACY.updated })} onPress={() => go('legal', { doc: 'privacy' })} />
           <Row icon="document-text-outline" title={t('Terms of use')} onPress={() => go('legal', { doc: 'terms' })} last />

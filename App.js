@@ -27,6 +27,7 @@ import InboxScreen from './src/screens/InboxScreen';
 import LogHoursScreen from './src/screens/LogHoursScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import TourScreen from './src/screens/TourScreen';
+import TutorialScreen from './src/screens/TutorialScreen';
 import HoursReportScreen from './src/screens/HoursReportScreen';
 import ListingScreen from './src/screens/ListingScreen';
 import { POLICY_VERSION } from './src/data/legal';
@@ -513,6 +514,8 @@ export default function App() {
         return account ? <HoursReportScreen account={account} goBack={goBack} /> : null;
       case 'share-profile':
         return account ? <ShareProfileScreen account={account} goBack={goBack} onChanged={refreshAccount} /> : null;
+      case 'tutorial':
+        return <TutorialScreen role={role} goBack={goBack} go={go} hasAccount={Boolean(account)} />;
       case 'support':
         return <SupportScreen goBack={goBack} go={go} />;
       case 'legal':

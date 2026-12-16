@@ -194,6 +194,9 @@ Like other apps, the very first screen (before the cover) is **"Before you start
 ## Tags on places (2026-12-16)
 Instead of comments (too much freedom), people who already rated a trusted place with stars can pick up to 5 tags from a fixed list (no typing): Great, Fun, Friendly people, Well organized, Good for first-timers, Learned a lot, Felt safe, Boring, Disorganized, Too crowded, Too hard, Bad (`lib/tags.js`). They can change their tags any time (old ones are replaced, never counted twice). Everyone sees "What volunteers say": each tag with the % of people who picked it (top 3 also show under the stars). Only volunteers tag places — sponsors don't tag anyone (not mutual). Server: `tags` action in `lib/community.js` (needs the person's rating first; stored per device; counts in the database).
 
+## Tutorial (2026-12-16)
+An optional, step-by-step tutorial that explains each part of Rally (`src/screens/TutorialScreen.js`). Home shows a "New to Rally?" card with Start tutorial / No thanks; it goes away for good after Finish, "Show me" or No thanks (saved as `rally.tutorial.v1`). It can always be opened again from Settings → Tutorial. It starts with a list of topics (tap one, or start from the beginning), then each step has what the feature is, numbered "How to use it" steps, a "Show me" button that jumps to that feature, and Back/Next. Students get 10 steps, adults 9 (no Match), sponsors 6 sponsor steps. All text has Spanish versions. The short 3-screen welcome tour is still there too.
+
 ## What's next
 - Connect Upstash in Vercel so accounts work on the live site (steps above).
 - Add SMTP_USER + SMTP_PASS (Gmail app password) and GEOAPIFY_API_KEY in Vercel (Version 3 steps).
