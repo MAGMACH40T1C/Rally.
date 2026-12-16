@@ -2,11 +2,13 @@
 // and add a volunteer day you signed up for (with reminders).
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { Button, C, Header, Icon, IconText, IconTile, KIND_ICONS, s } from '../ui';
+import { Button, C, Chip, Header, Icon, IconText, IconTile, KIND_ICONS, s } from '../ui';
 import { tap, success } from '../feel';
 import { getPlace } from '../data/places';
 import { sharePlace } from '../share';
-import { ratePlace, reportPlace, REPORT_REASONS } from '../community';
+import { ratePlace, reportPlace, tagPlace, REPORT_REASONS } from '../community';
+import { PLACE_TAGS, MAX_TAGS } from '../../lib/tags';
+import { t } from '../i18n';
 import { formatWhen, googleCalendarUrl, downloadIcs } from '../reminders';
 import { Platform } from 'react-native';
 
@@ -89,7 +91,73 @@ function nextSaturdayAt10() {
   return d;
 }
 
-export default function RealPlaceScreen({ place, summary, myRating, onRated, isFavorite, onToggleFavorite, onAddEvent, onReported, goBack }) {
+// Tags people picked for this place, with the share of people who picked each.
+function TagSummary({ summary, limit }) {
+  const list = (summary && summary.tags) || [];
+  if (!list.length) return null;
+  const shown = limit ? list.slice(0, limit) : list;
+  return (
+    <View style={{ marginTop: limit ? 10 : 0 }}>
+      {shown.map((tg) => {
+        const tag = PLACE_TAGS.find((x) => x.id === tg.id);
+        if (!tag) return null;
+        const color = tag.good ? C.green : C.accent;
+        return (
+          <View key={tg.id} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }} accessibilityLabel={t('{tag}: {p}% of people', { tag: t(tag.label), p: tg.percent })}>
+            <Icon name={tag.icon} size={16} color={color} style={{ width: 22 }} />
+            <Text style={{ width: 150, fontSize: 14, fontWeight: '700', color: C.ink }} numberOfLines={1}>
+              {t(tag.label)}
+            </Text>
+            <View style={{ flex: 1, height: 8, borderRadius: 4, backgroundColor: C.line, overflow: 'hidden', marginHorizontal: 8 }}>
+              <View style={{ width: `${tg.percent}%`, height: 8, borderRadius: 4, backgroundColor: color }} />
+            </View>
+            <Text style={{ width: 40, textAlign: 'right', fontSize: 13, fontWeight: '800', color: C.soft }}>{`${tg.percent}%`}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+// After rating: pick up to 5 words from a fixed list (no typing).
+function TagPicker({ place, summary, onSummary }) {
+  const [picked, setPicked] = useState((summary && summary.myTags) || []);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const saved = JSON.stringify([...((summary && summary.myTags) || [])].sort()) === JSON.stringify([...picked].sort());
+  function toggle(id) {
+    setMsg(null);
+    if (picked.includes(id)) setPicked(picked.filter((x) => x !== id));
+    else if (picked.length < MAX_TAGS) setPicked([...picked, id]);
+    else setMsg({ bad: true, text: t('You can pick up to {n} tags.', { n: MAX_TAGS }) });
+  }
+  async function save() {
+    setBusy(true);
+    setMsg(null);
+    const r = await tagPlace(place.key, picked);
+    setBusy(false);
+    if (r.ok) {
+      success();
+      onSummary(place.key, r.summary);
+      setMsg({ bad: false, text: t('Tags saved! Thanks for helping others.') });
+    } else setMsg({ bad: true, text: r.message });
+  }
+  return (
+    <View style={{ alignSelf: 'stretch', marginTop: 16, borderTopWidth: 1, borderTopColor: C.line, paddingTop: 14 }}>
+      <Text style={{ fontSize: 16, fontWeight: '800', color: C.ink }}>{t('Add tags')}</Text>
+      <Text style={[s.body, { fontSize: 13.5, marginBottom: 10 }]}>{t('Pick up to {n} words that describe it.', { n: MAX_TAGS })}</Text>
+      <View style={s.chips}>
+        {PLACE_TAGS.map((tag) => (
+          <Chip key={tag.id} label={t(tag.label)} selected={picked.includes(tag.id)} onPress={() => toggle(tag.id)} />
+        ))}
+      </View>
+      {msg ? <IconText icon={msg.bad ? 'alert-circle' : 'checkmark-circle'} text={msg.text} color={msg.bad ? C.accent : C.green} bold style={{ marginBottom: 6 }} /> : null}
+      <Button title={t('Save tags')} icon="pricetags-outline" onPress={save} loading={busy} disabled={busy || saved} />
+    </View>
+  );
+}
+
+export default function RealPlaceScreen({ place, summary, myRating, onRated, onSummary, isFavorite, onToggleFavorite, onAddEvent, onReported, goBack }) {
   const kind = getPlace(place.type);
   const [note, setNote] = useState('');
   const [panel, setPanel] = useState(null); // 'report' | 'event' | null
@@ -189,6 +257,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
               : 'No ratings yet'}
           </Text>
         </View>
+        <TagSummary summary={summary} limit={3} />
         {place.volunteerUrl ? (
           <Button title="Volunteer sign-up page" icon="open-outline" onPress={() => Linking.openURL(place.volunteerUrl).catch(() => {})} />
         ) : (
@@ -289,6 +358,7 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
               <Text style={[s.body, { fontSize: 14 }]}>
                 You gave it {myRating} star{myRating > 1 ? 's' : ''}.
               </Text>
+              <TagPicker place={place} summary={summary} onSummary={onSummary} />
             </View>
           ) : (
             <View style={{ alignItems: 'center' }}>
@@ -299,6 +369,15 @@ export default function RealPlaceScreen({ place, summary, myRating, onRated, isF
             </View>
           )}
         </View>
+        {summary && summary.taggers ? (
+          <>
+            <Text style={s.h2}>{t('What volunteers say')}</Text>
+            <View style={s.card}>
+              <Text style={[s.body, { fontSize: 13, marginBottom: 10 }]}>{summary.taggers === 1 ? t('From 1 person who rated it and picked tags.') : t('From {n} people who rated it and picked tags.', { n: summary.taggers })}</Text>
+              <TagSummary summary={summary} />
+            </View>
+          </>
+        ) : null}
       </ScrollView>
     </View>
   );

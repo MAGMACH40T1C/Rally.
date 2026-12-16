@@ -191,6 +191,9 @@ Like other apps, the very first screen (before the cover) is **"Before you start
 - **Push notifications** (Settings → Push notifications): "Hours, ratings and messages" sends every Inbox message to the phone too (hours confirmed, ratings, sign-ups, level-ups, achievements). "New posts near me" sends new sponsor posts in your age range within your radius. Rally keeps only a rough area (rounded to about 7 miles), never the ZIP/city. Not for kids waiting for a parent's OK. Uses Expo's free push service (`exp.host`; optional `EXPO_ACCESS_TOKEN` in Vercel). **They need the app's EAS project id**: run `eas init` once (it adds `extra.eas.projectId` to app.json); push works in the store version / development builds, not in Expo Go on Android, and not on the website (Settings explains this).
 - The privacy policy now mentions push codes, the rough area, hours reports and profile links, so `POLICY_VERSION` is `2026-12-12b` (everyone is asked to agree again).
 
+## Tags on places (2026-12-16)
+Instead of comments (too much freedom), people who already rated a trusted place with stars can pick up to 5 tags from a fixed list (no typing): Great, Fun, Friendly people, Well organized, Good for first-timers, Learned a lot, Felt safe, Boring, Disorganized, Too crowded, Too hard, Bad (`lib/tags.js`). They can change their tags any time (old ones are replaced, never counted twice). Everyone sees "What volunteers say": each tag with the % of people who picked it (top 3 also show under the stars). Only volunteers tag places — sponsors don't tag anyone (not mutual). Server: `tags` action in `lib/community.js` (needs the person's rating first; stored per device; counts in the database).
+
 ## What's next
 - Connect Upstash in Vercel so accounts work on the live site (steps above).
 - Add SMTP_USER + SMTP_PASS (Gmail app password) and GEOAPIFY_API_KEY in Vercel (Version 3 steps).

@@ -28,6 +28,7 @@ async function call(action, body = {}) {
 export const getSummaries = (keys) => call('summaries', { keys });
 export const ratePlace = (key, rating) => call('rate', { key, rating });
 export const reportPlace = (key, name, reason, note) => call('report', { key, name, reason, note });
+export const tagPlace = (key, tags) => call('tags', { key, tags });
 
 export const REPORT_REASONS = [
   { id: 'unsafe', label: 'It feels unsafe', icon: 'warning-outline' },

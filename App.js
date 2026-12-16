@@ -437,6 +437,7 @@ export default function App() {
             summary={summaries[top.place.key]}
             myRating={myRatings[top.place.key]}
             onRated={rated}
+            onSummary={(key, sum) => sum && setSummaries((old) => ({ ...old, [key]: sum }))}
             isFavorite={savedKeys.has(top.place.key)}
             onToggleFavorite={toggleFavorite}
             onAddEvent={addEvent}
